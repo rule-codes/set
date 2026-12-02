@@ -12,6 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
+        .library(name: "Set Algebra", targets: ["Set Algebra"]),
+        .library(name: "Set Algebra Test Support", targets: ["Set Algebra Test Support"]),
 
         .library(
             name: "Set Primitive",
@@ -41,7 +43,13 @@ let package = Package(
             targets: ["Set Ordered"]
         ),
     ],
+    traits: [
+        .trait(name: "Algebra", description: "Set Algebra: union, intersection, difference and powerset of memberships")
+    ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/algebra", branch: "main"),
+        .package(url: "https://github.com/rule-codes/builder", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/store",
             branch: "main"
@@ -277,6 +285,32 @@ let package = Package(
                 ),
             ],
             path: "Tests/Set Ordered Tests"
+        ),
+        .target(
+            name: "Set Algebra",
+            dependencies: [
+                .target(name: "Set"),
+                .product(name: "Builder", package: "builder", condition: .when(traits: ["Algebra"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
+                .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),
+            ]
+        ),
+        .target(
+            name: "Set Algebra Test Support",
+            dependencies: [
+                .target(name: "Set Algebra"),
+                .target(name: "Set Test Support"),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
+            ],
+            path: "Tests/Set Algebra Support"
+        ),
+        .testTarget(
+            name: "Set Algebra Tests",
+            dependencies: [
+                .target(name: "Set Algebra"),
+                .target(name: "Set Algebra Test Support"),
+            ],
+            path: "Tests/Set Algebra Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
