@@ -32,6 +32,14 @@ let package = Package(
             name: "Set Test Support",
             targets: ["Set Test Support"]
         ),
+        .library(
+            name: "Set Ordered Primitive",
+            targets: ["Set Ordered Primitive"]
+        ),
+        .library(
+            name: "Set Ordered",
+            targets: ["Set Ordered"]
+        ),
     ],
     dependencies: [
         .package(
@@ -79,7 +87,6 @@ let package = Package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
         ),
-
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
@@ -189,6 +196,87 @@ let package = Package(
                 .product(name: "Buffer", package: "buffer"),
             ],
             path: "Tests/Decision Set Integration Tests"
+        ),
+        .target(
+            name: "Set Ordered Primitive",
+            dependencies: [
+                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .target(name: "Set Primitive"),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(
+                    name: "Ownership Shared Primitive",
+                    package: "ownership-shared"
+                ),
+                .product(name: "Buffer", package: "buffer"),
+                .product(
+                    name: "Buffer Linear Primitive",
+                    package: "buffer-linear"
+                ),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Memory", package: "memory"),
+                .product(
+                    name: "Memory Allocator",
+                    package: "memory-allocation"
+                ),
+                .product(name: "Index", package: "index"),
+            ],
+            path: "Sources/Set Ordered Primitive"
+        ),
+        .target(
+            name: "Set Ordered",
+            dependencies: [
+                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .target(name: "Set Ordered Primitive"),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(
+                    name: "Ownership Shared Primitive",
+                    package: "ownership-shared"
+                ),
+                .product(name: "Buffer", package: "buffer"),
+                .product(
+                    name: "Buffer Linear Primitive",
+                    package: "buffer-linear"
+                ),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Memory", package: "memory"),
+                .product(
+                    name: "Memory Allocator",
+                    package: "memory-allocation"
+                ),
+                .product(name: "Index", package: "index"),
+                .product(
+                    name: "Ordinal",
+                    package: "ordinal"
+                ),
+            ],
+            path: "Sources/Set Ordered"
+        ),
+        .testTarget(
+            name: "Set Ordered Tests",
+            dependencies: [
+                .target(name: "Set Ordered"),
+                .product(
+                    name: "Hash Table Test Support",
+                    package: "hash-table"
+                ),
+                .product(
+                    name: "Buffer Test Support",
+                    package: "buffer"
+                ),
+                .product(
+                    name: "Tagged",
+                    package: "tagged"
+                ),
+                .product(
+                    name: "Ordinal",
+                    package: "ordinal"
+                ),
+            ],
+            path: "Tests/Set Ordered Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
