@@ -1,12 +1,12 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 public import Buffer_Test_Support
 import Hash_Table_Test_Support
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Set_Ordered
 import Set_Primitive
 import Storage
@@ -292,7 +292,7 @@ private func runDirectStream(seed: UInt64) -> Model.Verdict {
 }
 
 private struct FleetStream {
-    var siblings: [__Set<Ownership.Shared<Member, OrderedColumn<Member>>>.Ordered]
+    var siblings: [__Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered]
     var models: [Reference]
     var rng: Model.Random
     var verdict: Model.Verdict
@@ -303,7 +303,7 @@ private struct FleetStream {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.siblings = [
-            __Set<Ownership.Shared<Member, OrderedColumn<Member>>>.Ordered(
+            __Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered(
                 minimumCapacity: Index<Member>.Count(UInt(rng.below(9)))
             )
         ]
@@ -532,7 +532,7 @@ extension `Set.Ordered Model Tests`.`Set.Ordered Model`.`Edge Case` {
     @Test
     func `a sibling's removal does not move the other sibling's positions`() {
         let census = Model.Census()
-        var first = __Set<Ownership.Shared<Member, OrderedColumn<Member>>>.Ordered(
+        var first = __Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered(
             minimumCapacity: Index<Member>.Count(4)
         )
         first.insert(Member(id: 1, group: 0, census: census))

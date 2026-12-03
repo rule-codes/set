@@ -62,18 +62,7 @@ let package = Package(
             url: "https://github.com/rule-codes/hash-table",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/ownership-shared",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-linear",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Shared"]),
         .package(
             url: "https://github.com/rule-codes/storage",
             branch: "main",
@@ -98,22 +87,13 @@ let package = Package(
                 .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
             ]
         ),
@@ -131,27 +111,17 @@ let package = Package(
             name: "Set",
             dependencies: [
                 .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Buffer Linear", package: "buffer-linear"),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .target(name: "Set Primitive"),
                 .target(name: "Set Protocol"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
             ]
         ),
@@ -170,22 +140,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Set"),
                 .target(name: "Set Test Support"),
-                .product(
-                    name: "Hash Table Test Support",
-                    package: "hash-table"
-                ),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
-                .product(
-                    name: "Tagged",
-                    package: "tagged"
-                ),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
+                .product(name: "Hash Table Test Support", package: "hash-table"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
 
@@ -205,22 +163,13 @@ let package = Package(
                 .target(name: "Set Primitive"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
             ],
             path: "Sources/Set Ordered Primitive"
@@ -232,27 +181,15 @@ let package = Package(
                 .target(name: "Set Ordered Primitive"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             path: "Sources/Set Ordered"
         ),
@@ -260,22 +197,10 @@ let package = Package(
             name: "Set Ordered Tests",
             dependencies: [
                 .target(name: "Set Ordered"),
-                .product(
-                    name: "Hash Table Test Support",
-                    package: "hash-table"
-                ),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
-                .product(
-                    name: "Tagged",
-                    package: "tagged"
-                ),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
+                .product(name: "Hash Table Test Support", package: "hash-table"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             path: "Tests/Set Ordered Tests"
         ),

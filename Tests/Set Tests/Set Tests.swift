@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Hash_Indexed_Primitive
 import Hash_Table_Primitive
@@ -8,7 +8,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Set
 import Storage
 import Tagged
@@ -22,7 +22,7 @@ private typealias OrderedColumn<E: Swift::Hashable & ~Copyable> =
 
 private typealias MoveSet<E: Swift::Hashable & ~Copyable> = Set<E>
 private typealias CoWSet<E: Swift::Hashable & SendableMetatype> = __Set<
-    Ownership.Shared<E, OrderedColumn<E>>
+    Buffer<OrderedColumn<E>>.Shared
 >
 
 enum `Set Tests` {}
@@ -35,7 +35,7 @@ extension `Set Tests` {
         func `the shared ordered-hashed column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Ownership.Shared(OrderedColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
+                    Buffer<OrderedColumn<Int>>.Shared(OrderedColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
                 },
                 element: { $0 }
             )
@@ -208,7 +208,7 @@ extension `Set Tests` {
         func `the boxed move-only lane tears down via the box drain`() {
             SetProbe2.reset()
             do {
-                var s = __Set<Ownership.Shared<SetItem2, OrderedColumn<SetItem2>>>(minimumCapacity: 4)
+                var s = __Set<Buffer<OrderedColumn<SetItem2>>.Shared>(minimumCapacity: 4)
                 s.insert(SetItem2(7))
                 s.insert(SetItem2(8))
                 let n = s.count

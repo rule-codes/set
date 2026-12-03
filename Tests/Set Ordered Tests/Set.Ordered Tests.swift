@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Hash_Indexed_Primitive
 import Hash_Table_Primitive
@@ -8,7 +8,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Set_Ordered
 import Set_Primitive
 import Storage
@@ -34,7 +34,7 @@ extension `Set.Ordered Tests` {
         func `the shared ordered-hashed column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Ownership.Shared(OrderedColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
+                    Buffer<OrderedColumn<Int>>.Shared(OrderedColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
                 },
                 element: { $0 }
             )
@@ -57,7 +57,7 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `coherence holds through the ordered surface, shared column`() {
-            var shared = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var shared = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             var i = 0
             while i < 16 {
                 shared.insert(i &* 5)
@@ -162,7 +162,7 @@ extension `Set.Ordered Tests` {
             #expect(b == 20)
             #expect(c == 30)
 
-            var t = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var t = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             t.insert(7)
             t.insert(8)
             let x = t[0]
@@ -184,7 +184,7 @@ extension `Set.Ordered Tests` {
             #expect(i30 == 2)
             #expect(missing == nil)
 
-            var t = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var t = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             t.insert(5)
             t.insert(6)
             let i6 = t.index(of: 6)
@@ -259,7 +259,7 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `copies share until mutation; inserts detach through the box`() {
-            var a = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var a = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             a.insert(1)
             let b = a
             a.insert(2)
@@ -275,7 +275,7 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `ordered reads never detach; removal detaches; generic clone detaches`() {
-            var a = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var a = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             a.insert(1)
             a.insert(2)
             let b = a
@@ -303,7 +303,7 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `removeAll detaches to a fresh box; the sibling is untouched`() {
-            var a = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var a = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             a.insert(1)
             let b = a
             a.removeAll()
@@ -315,13 +315,13 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `equality and hashing are order-sensitive (the S5 carriers)`() {
-            var a = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var a = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             a.insert(1)
             a.insert(2)
-            var b = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var b = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             b.insert(1)
             b.insert(2)
-            var c = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 4)
+            var c = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 4)
             c.insert(2)
             c.insert(1)
             #expect(a == b)
@@ -383,7 +383,7 @@ extension `Set.Ordered Tests` {
         func `the boxed move-only lane tears down via the box drain`() {
             OrderedProbe2.reset()
             do {
-                var s = __Set<Ownership.Shared<OrderedItem2, OrderedColumn<OrderedItem2>>>.Ordered(
+                var s = __Set<Buffer<OrderedColumn<OrderedItem2>>.Shared>.Ordered(
                     minimumCapacity: 4
                 )
                 s.insert(OrderedItem2(7))
@@ -460,7 +460,7 @@ extension `Set.Ordered Tests` {
         func `sendable composes through both columns`() {
             let a = Set<Int>.Ordered(minimumCapacity: 1)
             requireSendable(a)
-            let b = __Set<Ownership.Shared<Int, OrderedColumn<Int>>>.Ordered(minimumCapacity: 1)
+            let b = __Set<Buffer<OrderedColumn<Int>>.Shared>.Ordered(minimumCapacity: 1)
             requireSendable(b)
             #expect(Bool(true))
         }

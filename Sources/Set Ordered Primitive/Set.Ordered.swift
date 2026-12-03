@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +7,7 @@ import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Set_Primitive
 public import Storage
 public import Tagged
@@ -55,12 +55,10 @@ extension __SetOrdered where S: ~Copyable {
         minimumCapacity: Tagged<E, Cardinal> = .zero
     )
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
                     minimumCapacity: minimumCapacity
                 )
@@ -73,12 +71,10 @@ extension __SetOrdered where S: ~Copyable {
         minimumCapacity: Tagged<E, Cardinal> = .zero
     )
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
                     minimumCapacity: minimumCapacity
                 )

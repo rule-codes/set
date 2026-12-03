@@ -1,12 +1,12 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 public import Buffer_Test_Support
 import Hash_Table_Test_Support
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Set
 import Storage
 import Tagged
@@ -20,7 +20,7 @@ private typealias OrderedColumn<E: Swift::Hashable & ~Copyable> =
 
 private typealias MoveSet<E: Swift::Hashable & ~Copyable> = Set<E>
 private typealias CoWSet<E: Swift::Hashable & SendableMetatype> = __Set<
-    Ownership.Shared<E, OrderedColumn<E>>
+    Buffer<OrderedColumn<E>>.Shared
 >
 
 extension Model.Element.Tracked: @retroactive Swift::Hashable {

@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +7,7 @@ import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Set_Primitive
 public import Storage
 public import Tagged
@@ -25,9 +25,7 @@ extension __Set where S: ~Copyable {
     @discardableResult
     public mutating func insert<E: Swift::Hashable & ~Copyable>(_ element: consuming E) -> E?
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         store.withUnique(consuming: element) { column, element in
             column.insert(element)
@@ -46,9 +44,7 @@ extension __Set where S: ~Copyable {
     @inlinable
     public func contains<E: Swift::Hashable & ~Copyable>(_ element: borrowing E) -> Bool
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         store.withColumn { $0.contains(element) }
     }
@@ -65,9 +61,7 @@ extension __Set where S: ~Copyable {
     @inlinable
     public mutating func remove<E: Swift::Hashable & ~Copyable>(_ element: borrowing E) -> E?
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         store.withUnique { $0.remove(element) }
     }
@@ -81,12 +75,10 @@ extension __Set where S: ~Copyable {
     @inlinable
     public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(keepingCapacity: Bool = true)
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         let capacity: Tagged<E, Cardinal> = keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
                 minimumCapacity: capacity
             )
@@ -105,9 +97,7 @@ extension __Set where S: ~Copyable {
     @inlinable
     public func forEach<E: Swift::Hashable & ~Copyable>(_ body: (borrowing E) -> Void)
     where
-        S == Ownership.Shared<
-            E, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
-        >
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
         store.withColumn { $0.forEach(body) }
     }
