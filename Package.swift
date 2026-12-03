@@ -79,14 +79,7 @@ let package = Package(
             branch: "main",
             traits: ["Memory"]
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ordinal",
             branch: "main"
@@ -102,7 +95,7 @@ let package = Package(
         .target(
             name: "Set Primitive",
             dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
                 .product(
@@ -119,7 +112,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
             ]
@@ -137,7 +130,7 @@ let package = Package(
         .target(
             name: "Set",
             dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Buffer Linear", package: "buffer-linear"),
                 .target(name: "Set Primitive"),
                 .target(name: "Set Protocol"),
@@ -157,7 +150,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
             ]
@@ -208,7 +201,7 @@ let package = Package(
         .target(
             name: "Set Ordered Primitive",
             dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .target(name: "Set Primitive"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
@@ -226,7 +219,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
             ],
@@ -235,7 +228,7 @@ let package = Package(
         .target(
             name: "Set Ordered",
             dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory-allocation"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .target(name: "Set Ordered Primitive"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
@@ -253,7 +246,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
                 .product(
