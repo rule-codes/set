@@ -1,13 +1,12 @@
 import Buffer
 import Buffer_Linear
-import Buffer_Shared
+import Buffer_Sharing
 import Buffer_Test_Support
 import Hash_Table
 import Hash_Table_Indexed
 import Hash_Table_Test_Support
 import Index
 import Memory
-import Memory_Allocator
 import Ordinal
 import Set
 import Set_Ordered
@@ -65,7 +64,7 @@ extension `Set.Ordered Tests` {
             }
             _ = shared.remove(25)
             _ = shared.remove(0)
-            let sharedViolations = shared.take().withColumn { Hash.Coherence.violations($0) }
+            let sharedViolations = shared.take().read { Hash.Coherence.violations($0) }
             #expect(sharedViolations.isEmpty, "\(sharedViolations)")
         }
     }

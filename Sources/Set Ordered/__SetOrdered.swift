@@ -1,12 +1,10 @@
 public import Buffer
 public import Buffer_Linear
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Hash_Table
 public import Hash_Table_Indexed
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Storage
 
 extension __SetOrdered where S: ~Copyable {
@@ -24,7 +22,7 @@ extension __SetOrdered where S: ~Copyable {
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
-        store.withUnique(consuming: element) { column, element in
+        store.modify(consuming: element) { column, element in
             column.insert(element)
         }
     }
@@ -43,7 +41,7 @@ extension __SetOrdered where S: ~Copyable {
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
-        store.withColumn { $0.contains(element) }
+        store.read { $0.contains(element) }
     }
 }
 
@@ -62,7 +60,7 @@ extension __SetOrdered where S: ~Copyable {
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
 
-        store.withColumn { $0.position(of: element) }
+        store.read { $0.position(of: element) }
     }
 }
 
@@ -79,18 +77,30 @@ extension __SetOrdered where S: ~Copyable {
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
-        store.withUnique { $0.remove(element) }
+        store.modify { $0.remove(element) }
     }
 
     @inlinable
-    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(capacity retention: Hash.Table<E>.Retention = .kept)
+    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(capacity retention: Buffer<E>.Retention = .kept)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        store.removeAll(capacity: retention)
+        switch retention {
+        case .kept: store.removeAll(capacity: .kept)
+        case .released: store.removeAll(capacity: .released)
+        }
+    }
+
+    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
+    @inlinable
+    // swift-linter:disable:next bool public parameter
+    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
+    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(keepingCapacity: Bool)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
     public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(
-        capacity retention: Hash.Table<E>.Retention = .kept
+        capacity retention: Buffer<E>.Retention = .kept
     )
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
@@ -101,6 +111,17 @@ extension __SetOrdered where S: ~Copyable {
                 minimumCapacity: capacity
             )
         )
+    }
+
+    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
+    @inlinable
+    // swift-linter:disable:next bool public parameter
+    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
+    public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(keepingCapacity: Bool)
+    where
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
+    {
+        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 }
 
@@ -117,7 +138,7 @@ extension __SetOrdered where S: ~Copyable {
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
-        store.withColumn { $0.forEach(body) }
+        store.read { $0.forEach(body) }
     }
 }
 
