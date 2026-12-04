@@ -20,7 +20,7 @@
         }
     }
 
-    extension Fixture: Membership {
+    extension Fixture: __Set.`Protocol` {
         @inlinable
         public func contains(_ element: borrowing Element) -> Bool {
             let needle = copy element

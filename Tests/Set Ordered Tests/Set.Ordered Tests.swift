@@ -1,5 +1,6 @@
 import Buffer
 import Buffer_Linear
+import Buffer_Shared
 import Buffer_Test_Support
 import Hash_Indexed_Primitive
 import Hash_Table_Primitive
@@ -8,9 +9,8 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Buffer_Shared
+import Set
 import Set_Ordered
-import Set_Primitive
 import Storage
 import Tagged
 import Testing

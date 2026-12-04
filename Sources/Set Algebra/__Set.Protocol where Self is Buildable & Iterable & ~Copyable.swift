@@ -4,7 +4,7 @@
     public import Iterator
     public import Set
 
-    extension Membership
+    extension __Set.`Protocol`
     where
         Self: Buildable & Iterable & ~Copyable,
         Element: Copyable,
@@ -15,7 +15,7 @@
 
         @inlinable
 
-        public func union<Other: Membership & Iterable & ~Copyable>(
+        public func union<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             _ other: borrowing Other
         ) -> Self
         where
@@ -31,7 +31,7 @@
 
         @inlinable
 
-        public func intersection<Other: Membership & Iterable & ~Copyable>(
+        public func intersection<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             _ other: borrowing Other
         ) -> Self
         where
@@ -48,7 +48,7 @@
 
         @inlinable
 
-        public func subtracting<Other: Membership & Iterable & ~Copyable>(
+        public func subtracting<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             _ other: borrowing Other
         ) -> Self
         where
@@ -64,8 +64,9 @@
         }
 
         @inlinable
-
-        public func symmetricDifference<Other: Membership & Iterable & ~Copyable>(
+        // swift-linter:disable:next compound identifier
+        // REASON: the name of Swift.SetAlgebra.symmetricDifference(_:); a set type that adopts this protocol and SetAlgebra answers both with one method.
+        public func symmetricDifference<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             _ other: borrowing Other
         ) -> Self
         where

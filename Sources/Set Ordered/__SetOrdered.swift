@@ -1,13 +1,12 @@
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
 public import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
-public import Set_Ordered_Primitive
 public import Storage
 
 extension __SetOrdered where S: ~Copyable {

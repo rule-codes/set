@@ -1,5 +1,4 @@
 public import Index
-public import Set_Primitive
 public import Store
 
 public typealias __SetStorageIndex<Element: ~Copyable> = Index::Index<Element>

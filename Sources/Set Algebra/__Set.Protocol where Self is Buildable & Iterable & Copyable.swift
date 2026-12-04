@@ -5,7 +5,7 @@
     public import Iterator
     public import Set
 
-    extension Membership
+    extension __Set.`Protocol`
     where
         Self: Buildable & Iterable & Copyable,
         Element: Copyable,

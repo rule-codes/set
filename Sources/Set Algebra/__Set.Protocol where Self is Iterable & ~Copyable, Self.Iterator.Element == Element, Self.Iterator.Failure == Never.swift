@@ -2,12 +2,12 @@
     public import Iterator
     public import Set
 
-    extension Membership
+    extension __Set.`Protocol`
     where Self: Iterable & ~Copyable, Self.Iterator.Element == Element, Self.Iterator.Failure == Never {
 
         @inlinable
 
-        public func isDisjoint<Other: Membership & Iterable & ~Copyable>(
+        public func isDisjoint<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             with other: borrowing Other
         ) -> Bool
         where
@@ -30,7 +30,7 @@
 
         @inlinable
 
-        public func isSubset<Other: Membership & Iterable & ~Copyable>(
+        public func isSubset<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             of other: borrowing Other
         ) -> Bool
         where
@@ -47,7 +47,7 @@
 
         @inlinable
 
-        public func isSuperset<Other: Membership & Iterable & ~Copyable>(
+        public func isSuperset<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             of other: borrowing Other
         ) -> Bool
         where
@@ -64,7 +64,7 @@
 
         @inlinable
 
-        public func isStrictSubset<Other: Membership & Iterable & ~Copyable>(
+        public func isStrictSubset<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             of other: borrowing Other
         ) -> Bool
         where
@@ -77,7 +77,7 @@
 
         @inlinable
 
-        public func isStrictSuperset<Other: Membership & Iterable & ~Copyable>(
+        public func isStrictSuperset<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             of other: borrowing Other
         ) -> Bool
         where
@@ -90,7 +90,7 @@
 
         @inlinable
 
-        public func isEqual<Other: Membership & Iterable & ~Copyable>(
+        public func isEqual<Other: __Set.`Protocol` & Iterable & ~Copyable>(
             to other: borrowing Other
         ) -> Bool
         where

@@ -1,7 +1,5 @@
 public import Buffer
 public import Index
-import Ordinal
-public import Set_Ordered_Primitive
 public import Store
 
 extension __SetOrdered where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {

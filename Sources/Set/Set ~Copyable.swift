@@ -1,7 +1,6 @@
 public import Buffer
 public import Cardinal
 import Index
-public import Set_Primitive
 public import Store
 public import Tagged
 
