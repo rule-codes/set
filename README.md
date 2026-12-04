@@ -9,6 +9,6 @@ Use this package when you need a hash set of unique members, including `~Copyabl
 - `remove` returns the stored member, or `nil` when no equal member is present.
 - Two members are the same member when `==` says so, even if their hashes collide with other members.
 - In the shared form, copies share one store. `insert` and `remove` first give the copy being changed a store of its own, so other copies are never affected. `contains`, `forEach` and `count` never copy the store.
-- In the shared form, `removeAll` always swaps in a fresh store and never empties the shared one in place. With `keepingCapacity`, the fresh store is created with at least the old capacity.
+- In the shared form, `removeAll` always swaps in a fresh store and never empties the shared one in place. With `capacity: .kept` (the default), the fresh store is created with at least the old capacity.
 - `clone()` always returns a set with its own store. For a copyable store, `unshare()` is called on the new set only, never on the original.
 - Every member is deinitialized exactly once. That covers members removed or cleared from the set, members still in the set when its last copy goes away, and duplicates handed back by `insert` (the caller owns those).

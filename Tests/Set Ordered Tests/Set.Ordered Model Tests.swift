@@ -212,7 +212,7 @@ extension DirectStream {
     mutating func wipe() {
         let keep = rng.chance(50)
         verdict.record("wipe keep=\(keep)")
-        set.removeAll(keepingCapacity: keep)
+        set.removeAll(capacity: keep ? .kept : .released)
         model.removeAll()
     }
 
@@ -396,7 +396,7 @@ extension FleetStream {
     mutating func wipe(_ target: Int) {
         let keep = rng.chance(50)
         verdict.record("wipe[\(target)] keep=\(keep)")
-        siblings[target].removeAll(keepingCapacity: keep)
+        siblings[target].removeAll(capacity: keep ? .kept : .released)
         models[target].removeAll()
     }
 

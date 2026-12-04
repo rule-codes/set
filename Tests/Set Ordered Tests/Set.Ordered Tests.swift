@@ -2,8 +2,8 @@ import Buffer
 import Buffer_Linear
 import Buffer_Shared
 import Buffer_Test_Support
-import Hash_Indexed_Primitive
-import Hash_Table_Primitive
+import Hash_Table
+import Hash_Table_Indexed
 import Hash_Table_Test_Support
 import Index
 import Memory

@@ -1,8 +1,8 @@
 public import Buffer
 public import Buffer_Linear
 public import Buffer_Shared
-public import Hash_Indexed_Primitive
-public import Hash_Table_Primitive
+public import Hash_Table
+public import Hash_Table_Indexed
 public import Index
 public import Memory
 public import Memory_Allocator
@@ -83,17 +83,19 @@ extension __SetOrdered where S: ~Copyable {
     }
 
     @inlinable
-    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(keepingCapacity: Bool = true)
+    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(capacity retention: Hash.Table<E>.Retention = .kept)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        store.removeAll(keepingCapacity: keepingCapacity)
+        store.removeAll(capacity: retention)
     }
 
     @inlinable
-    public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(keepingCapacity: Bool = true)
+    public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(
+        capacity retention: Hash.Table<E>.Retention = .kept
+    )
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
     {
-        let capacity: Index<E>.Count = keepingCapacity ? store.capacity : .zero
+        let capacity: Index<E>.Count = retention == .kept ? store.capacity : .zero
         self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
                 minimumCapacity: capacity

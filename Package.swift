@@ -39,8 +39,8 @@ let package = Package(
             name: "Set",
             dependencies: [
                 .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
+                .product(name: "Hash Table", package: "hash-table"),
                 .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
@@ -58,8 +58,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Set"),
                 .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
+                .product(name: "Hash Table", package: "hash-table"),
                 .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
