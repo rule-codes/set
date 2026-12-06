@@ -2,6 +2,7 @@ import Buffer
 import Buffer_Linear
 import Buffer_Sharing
 public import Buffer_Test_Support
+import Cardinal
 import Hash_Table_Test_Support
 import Index
 import Memory
@@ -32,13 +33,19 @@ extension Model.Element.Tracked: @retroactive Swift::Hashable {
     }
 }
 
+extension Model.Random {
+    fileprivate mutating func position(below count: Int) -> Int {
+        Int(bitPattern: below(Cardinal(UInt(count))))
+    }
+}
+
 private final class Member {
-    let id: Int
-    let group: Int
-    let serial: Int
+    let id: Ordinal
+    let group: Ordinal
+    let serial: Ordinal
     private let census: Model.Census
 
-    init(id: Int, group: Int, census: Model.Census) {
+    init(id: Ordinal, group: Ordinal, census: Model.Census) {
         self.id = id
         self.group = group
         self.census = census
@@ -61,13 +68,13 @@ extension Member: Swift::Hashable {
 }
 
 private struct Reference {
-    var members: [(id: Int, group: Int)] = []
-    var ids: Swift::Set<Int> = []
-    var graveyard: [(id: Int, group: Int)] = []
+    var members: [(id: Ordinal, group: Ordinal)] = []
+    var ids: Swift::Set<Ordinal> = []
+    var graveyard: [(id: Ordinal, group: Ordinal)] = []
 }
 
 extension Reference {
-    mutating func append(id: Int, group: Int) {
+    mutating func append(id: Ordinal, group: Ordinal) {
         members.append((id, group))
         ids.insert(id)
     }
@@ -84,7 +91,7 @@ extension Reference {
         ids.removeAll()
     }
 
-    private mutating func retire(_ member: (id: Int, group: Int)) {
+    private mutating func retire(_ member: (id: Ordinal, group: Ordinal)) {
         graveyard.append(member)
         if graveyard.count > 8 {
             graveyard.removeFirst(graveyard.count - 8)
@@ -104,7 +111,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.set = Set<Model.Element.Tracked>.Ordered(
-            minimumCapacity: Index<Model.Element.Tracked>.Count(UInt(rng.below(17)))
+            minimumCapacity: Index<Model.Element.Tracked>.Count(Cardinal(rng.below(17)))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -113,13 +120,13 @@ private struct DirectStream: ~Copyable {
 }
 
 extension DirectStream {
-    mutating func freshID() -> (id: Int, group: Int) {
-        let minted = (nextID, nextID / collisionDivisor)
+    mutating func freshID() -> (id: Ordinal, group: Ordinal) {
+        let minted = (Ordinal(UInt(nextID)), Ordinal(UInt(nextID / collisionDivisor)))
         nextID += 1
         return minted
     }
 
-    func probe(_ member: (id: Int, group: Int)) -> Model.Element.Tracked {
+    func probe(_ member: (id: Ordinal, group: Ordinal)) -> Model.Element.Tracked {
         Model.Element.Tracked(id: member.id, group: member.group, census: census)
     }
 
@@ -134,7 +141,7 @@ extension DirectStream {
     }
 
     mutating func insertDuplicate() {
-        let pick = model.members[rng.below(model.members.count)]
+        let pick = model.members[rng.position(below: model.members.count)]
         verdict.record("dup id=\(pick.id)")
         if let rejected = set.insert(probe(pick)) {
             if rejected.id != pick.id {
@@ -146,7 +153,7 @@ extension DirectStream {
     }
 
     mutating func removePresent() {
-        let index = rng.below(model.members.count)
+        let index = rng.position(below: model.members.count)
         let pick = model.members[index]
         verdict.record("remove id=\(pick.id) @\(index)")
         if let removed = set.remove(probe(pick)) {
@@ -168,7 +175,7 @@ extension DirectStream {
     }
 
     mutating func containsHit() {
-        let pick = model.members[rng.below(model.members.count)]
+        let pick = model.members[rng.position(below: model.members.count)]
         verdict.record("has id=\(pick.id)")
         if !set.contains(probe(pick)) {
             verdict.diverged(["live id \(pick.id) is not contained"])
@@ -176,7 +183,7 @@ extension DirectStream {
     }
 
     mutating func indexHit() {
-        let index = rng.below(model.members.count)
+        let index = rng.position(below: model.members.count)
         let pick = model.members[index]
         verdict.record("idx id=\(pick.id) @\(index)")
         let position = set.index(of: probe(pick))
@@ -200,7 +207,7 @@ extension DirectStream {
 
     mutating func walkOrder() {
         verdict.record("walk \(model.members.count)")
-        var seen: [Int] = []
+        var seen: [Ordinal] = []
         set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
@@ -220,7 +227,7 @@ extension DirectStream {
         if set.count != Index<Model.Element.Tracked>.Count(UInt(model.members.count)) {
             findings.append("count: set \(set.count), model \(model.members.count)")
         }
-        var seen: [Int] = []
+        var seen: [Ordinal] = []
         set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
@@ -261,13 +268,13 @@ extension DirectStream {
 
     mutating func run() {
         let operations = Model.operations(default: 800)
-        var op = 0
+        var op: Ordinal = .zero
         while op < operations, verdict.isClean {
             step()
             if Model.shouldAudit(op: op, of: operations) {
                 verdict.diverged(audit())
             }
-            op += 1
+            op = op.successor.saturating()
         }
     }
 
@@ -303,7 +310,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             __Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered(
-                minimumCapacity: Index<Member>.Count(UInt(rng.below(9)))
+                minimumCapacity: Index<Member>.Count(Cardinal(rng.below(9)))
             )
         ]
         self.models = [Reference()]
@@ -314,25 +321,25 @@ private struct FleetStream {
 }
 
 extension FleetStream {
-    mutating func freshID() -> (id: Int, group: Int) {
-        let minted = (nextID, nextID / collisionDivisor)
+    mutating func freshID() -> (id: Ordinal, group: Ordinal) {
+        let minted = (Ordinal(UInt(nextID)), Ordinal(UInt(nextID / collisionDivisor)))
         nextID += 1
         return minted
     }
 
-    func probe(_ member: (id: Int, group: Int)) -> Member {
+    func probe(_ member: (id: Ordinal, group: Ordinal)) -> Member {
         Member(id: member.id, group: member.group, census: census)
     }
 
     mutating func fork() {
-        let source = rng.below(siblings.count)
+        let source = rng.position(below: siblings.count)
         verdict.record("fork ←\(source) (\(siblings.count + 1) siblings)")
         siblings.append(siblings[source])
         models.append(models[source])
     }
 
     mutating func drop() {
-        let target = rng.below(siblings.count)
+        let target = rng.position(below: siblings.count)
         verdict.record("drop \(target)")
         siblings.remove(at: target)
         models.remove(at: target)
@@ -349,7 +356,7 @@ extension FleetStream {
     }
 
     mutating func removePresent(from target: Int) {
-        let index = rng.below(models[target].members.count)
+        let index = rng.position(below: models[target].members.count)
         let pick = models[target].members[index]
         verdict.record("remove[\(target)] id=\(pick.id) @\(index)")
         if let removed = siblings[target].remove(probe(pick)) {
@@ -363,7 +370,7 @@ extension FleetStream {
     }
 
     mutating func indexHit(on target: Int) {
-        let index = rng.below(models[target].members.count)
+        let index = rng.position(below: models[target].members.count)
         let pick = models[target].members[index]
         verdict.record("idx[\(target)] id=\(pick.id) @\(index)")
         let position = siblings[target].index(of: probe(pick))
@@ -375,7 +382,7 @@ extension FleetStream {
     }
 
     mutating func containsHit(on target: Int) {
-        let pick = models[target].members[rng.below(models[target].members.count)]
+        let pick = models[target].members[rng.position(below: models[target].members.count)]
         verdict.record("has[\(target)] id=\(pick.id)")
         if !siblings[target].contains(probe(pick)) {
             verdict.diverged(["live id \(pick.id) is not contained on sibling \(target)"])
@@ -384,7 +391,7 @@ extension FleetStream {
 
     mutating func walkOrder(on target: Int) {
         verdict.record("walk[\(target)] \(models[target].members.count)")
-        var seen: [Int] = []
+        var seen: [Ordinal] = []
         siblings[target].forEach { (member: borrowing Member) in seen.append(member.id) }
         let expected = models[target].members.map { $0.id }
         if seen != expected {
@@ -407,7 +414,7 @@ extension FleetStream {
                     "sibling \(index) count \(siblings[index].count), model \(model.members.count)"
                 )
             }
-            var seen: [Int] = []
+            var seen: [Ordinal] = []
             siblings[index].forEach { (member: borrowing Member) in seen.append(member.id) }
             let expected = model.members.map { $0.id }
             if seen != expected {
@@ -426,7 +433,7 @@ extension FleetStream {
     }
 
     mutating func step() {
-        let target = rng.below(siblings.count)
+        let target = rng.position(below: siblings.count)
         var branch = rng.below(100)
         if models[target].members.isEmpty, branch >= 16, branch < 92 { branch = 10 }
 
@@ -446,13 +453,13 @@ extension FleetStream {
 
     mutating func run() {
         let operations = Model.operations(default: 800)
-        var op = 0
+        var op: Ordinal = .zero
         while op < operations, verdict.isClean {
             step()
             if Model.shouldAudit(op: op, of: operations) {
                 verdict.diverged(audit())
             }
-            op += 1
+            op = op.successor.saturating()
         }
     }
 }
@@ -508,12 +515,12 @@ extension `Set.Ordered Model Tests`.`Set.Ordered Model`.Unit {
         var set = Set<Model.Element.Tracked>.Ordered(
             minimumCapacity: Index<Model.Element.Tracked>.Count(8)
         )
-        (0..<6).forEach { id in
-            set.insert(Model.Element.Tracked(id: id, group: id / 2, census: census))
+        for id in 0..<6 {
+            set.insert(Model.Element.Tracked(id: Ordinal(UInt(id)), group: Ordinal(UInt(id / 2)), census: census))
         }
         _ = set.remove(Model.Element.Tracked(id: 2, group: 1, census: census))
 
-        let expectations: [(id: Int, group: Int, position: UInt)] = [
+        let expectations: [(id: Ordinal, group: Ordinal, position: UInt)] = [
             (0, 0, 0), (1, 0, 1), (3, 1, 2), (4, 2, 3), (5, 2, 4),
         ]
         for entry in expectations {

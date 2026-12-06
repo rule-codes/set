@@ -92,6 +92,7 @@ let package = Package(
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(
@@ -116,6 +117,7 @@ let package = Package(
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(
