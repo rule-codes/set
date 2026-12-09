@@ -1,6 +1,6 @@
 # set
 
-Use this package when you need a hash set of unique members, including `~Copyable` members, and only ask whether a member is present, add or remove it, or visit every member. Start from `Set<E>`, which stores members directly in one owned column. Use `__Set<Ownership.Shared<E, Hash.Indexed<…>>>` instead when copies of the set must share storage until one of them changes. To write code that works for any membership container, take a ``__Set.`Protocol` ``. When you need to look up a member's position, or need the first or last member or a hashable set, use `__Set.Ordered` from the product `Set Ordered` instead. For a dense set of small integers, use swift-bitset.
+Use this package when you need a hash set of unique members, including `~Copyable` members, and only ask whether a member is present, add or remove it, or visit every member. Start from `Set<E>`, which stores members directly in one owned column. Use `__Set<Ownership.Shared<E, Hash.Indexed<…>>>` instead when copies of the set must share storage until one of them changes. To write code that works for any membership container, take a ``__Set.`Protocol` ``. When you need to look up a member's position, or need the first or last member or a hashable set, use `__Set.Ordered` from the product `Set Ordered` instead. For a dense set of small integers, use bitset.
 
 ## Laws
 
