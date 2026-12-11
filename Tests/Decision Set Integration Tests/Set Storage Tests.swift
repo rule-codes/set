@@ -11,7 +11,7 @@ struct `Set Storage Tests` {
     func `supported store metrics`() {
         var store = MetricStore()
         store.initialize(at: .zero, to: 42)
-        let set = __Set(store: consume store)
+        let set = __Set(store: store)
 
         let first: __Set<MetricStore>.Index = .zero
         let count = set.count
