@@ -19,16 +19,25 @@ private typealias HeapStorage<E: ~Copyable> =
 private typealias OrderedColumn<E: Swift::Hashable & ~Copyable> =
     Hash.Indexed<Buffer<HeapStorage<E>>.Linear>
 
-extension Model.Element.Tracked: @retroactive Swift::Hashable {
+private struct TrackedMember: ~Copyable {
+    let tracked: Model.Element.Tracked
 
-    public borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(group)
+    init(id: Ordinal, group: Ordinal, census: Model.Census) {
+        tracked = Model.Element.Tracked(id: id, group: group, census: census)
+    }
+}
+
+extension TrackedMember: Swift::Hashable {
+
+    var id: Ordinal { tracked.id }
+
+    var group: Ordinal { tracked.group }
+
+    borrowing func hash(into hasher: inout Hasher) {
+        hasher.combine(tracked.group)
     }
 
-    public static func == (
-        lhs: borrowing Model.Element.Tracked,
-        rhs: borrowing Model.Element.Tracked
-    ) -> Bool {
+    static func == (lhs: borrowing TrackedMember, rhs: borrowing TrackedMember) -> Bool {
         lhs.id == rhs.id
     }
 }
@@ -100,7 +109,7 @@ extension Reference {
 }
 
 private struct DirectStream: ~Copyable {
-    var set: Set<Model.Element.Tracked>.Ordered
+    var set: Set<TrackedMember>.Ordered
     var model = Reference()
     var rng: Model.Random
     var verdict: Model.Verdict
@@ -110,8 +119,8 @@ private struct DirectStream: ~Copyable {
 
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
-        self.set = Set<Model.Element.Tracked>.Ordered(
-            minimumCapacity: Index<Model.Element.Tracked>.Count(Cardinal(rng.below(17)))
+        self.set = Set<TrackedMember>.Ordered(
+            minimumCapacity: Index<TrackedMember>.Count(Cardinal(rng.below(17)))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -126,8 +135,8 @@ extension DirectStream {
         return minted
     }
 
-    func probe(_ member: (id: Ordinal, group: Ordinal)) -> Model.Element.Tracked {
-        Model.Element.Tracked(id: member.id, group: member.group, census: census)
+    func probe(_ member: (id: Ordinal, group: Ordinal)) -> TrackedMember {
+        TrackedMember(id: member.id, group: member.group, census: census)
     }
 
     mutating func insertFresh() {
@@ -187,7 +196,7 @@ extension DirectStream {
         let pick = model.members[index]
         verdict.record("idx id=\(pick.id) @\(index)")
         let position = set.index(of: probe(pick))
-        if position != Index<Model.Element.Tracked>(Ordinal(UInt(index))) {
+        if position != Index<TrackedMember>(Ordinal(UInt(index))) {
             verdict.diverged([
                 "index(of: id \(pick.id)): \(String(describing: position)), model \(index)"
             ])
@@ -208,7 +217,7 @@ extension DirectStream {
     mutating func walkOrder() {
         verdict.record("walk \(model.members.count)")
         var seen: [Ordinal] = []
-        set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
+        set.forEach { (member: borrowing TrackedMember) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
             verdict.diverged(["forEach walked \(seen), model insertion order \(expected)"])
@@ -224,18 +233,18 @@ extension DirectStream {
 
     func audit() -> [String] {
         var findings: [String] = []
-        if set.count != Index<Model.Element.Tracked>.Count(UInt(model.members.count)) {
+        if set.count != Index<TrackedMember>.Count(UInt(model.members.count)) {
             findings.append("count: set \(set.count), model \(model.members.count)")
         }
         var seen: [Ordinal] = []
-        set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
+        set.forEach { (member: borrowing TrackedMember) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
             findings.append("order: set \(seen), model \(expected)")
         }
         for (offset, member) in model.members.enumerated() {
             let position = set.index(of: probe(member))
-            if position != Index<Model.Element.Tracked>(Ordinal(UInt(offset))) {
+            if position != Index<TrackedMember>(Ordinal(UInt(offset))) {
                 findings.append(
                     "index(of: id \(member.id)): \(String(describing: position)), model \(offset)"
                 )
@@ -512,24 +521,24 @@ extension `Set.Ordered Model Tests`.`Set.Ordered Model`.Unit {
     @Test
     func `index(of:) tracks the backward-shift: positions compact after removal`() {
         let census = Model.Census()
-        var set = Set<Model.Element.Tracked>.Ordered(
-            minimumCapacity: Index<Model.Element.Tracked>.Count(8)
+        var set = Set<TrackedMember>.Ordered(
+            minimumCapacity: Index<TrackedMember>.Count(8)
         )
         for id in 0..<6 {
-            set.insert(Model.Element.Tracked(id: Ordinal(UInt(id)), group: Ordinal(UInt(id / 2)), census: census))
+            set.insert(TrackedMember(id: Ordinal(UInt(id)), group: Ordinal(UInt(id / 2)), census: census))
         }
-        _ = set.remove(Model.Element.Tracked(id: 2, group: 1, census: census))
+        _ = set.remove(TrackedMember(id: 2, group: 1, census: census))
 
         let expectations: [(id: Ordinal, group: Ordinal, position: UInt)] = [
             (0, 0, 0), (1, 0, 1), (3, 1, 2), (4, 2, 3), (5, 2, 4),
         ]
         for entry in expectations {
             let position = set.index(
-                of: Model.Element.Tracked(id: entry.id, group: entry.group, census: census)
+                of: TrackedMember(id: entry.id, group: entry.group, census: census)
             )
-            #expect(position == Index<Model.Element.Tracked>(Ordinal(entry.position)))
+            #expect(position == Index<TrackedMember>(Ordinal(entry.position)))
         }
-        let gone = set.index(of: Model.Element.Tracked(id: 2, group: 1, census: census))
+        let gone = set.index(of: TrackedMember(id: 2, group: 1, census: census))
         #expect(gone == nil)
     }
 }

@@ -23,16 +23,27 @@ private typealias CoWSet<E: Swift::Hashable & SendableMetatype> = __Set<
     Buffer<OrderedColumn<E>>.Shared
 >
 
-extension Model.Element.Tracked: @retroactive Swift::Hashable {
+private struct TrackedMember: ~Copyable {
+    let tracked: Model.Element.Tracked
 
-    public borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(group)
+    init(id: Ordinal, group: Ordinal, census: Model.Census) {
+        tracked = Model.Element.Tracked(id: id, group: group, census: census)
+    }
+}
+
+extension TrackedMember: Swift::Hashable {
+
+    var id: Ordinal { tracked.id }
+
+    var group: Ordinal { tracked.group }
+
+    var serial: Ordinal { tracked.serial }
+
+    borrowing func hash(into hasher: inout Hasher) {
+        hasher.combine(tracked.group)
     }
 
-    public static func == (
-        lhs: borrowing Model.Element.Tracked,
-        rhs: borrowing Model.Element.Tracked
-    ) -> Bool {
+    static func == (lhs: borrowing TrackedMember, rhs: borrowing TrackedMember) -> Bool {
         lhs.id == rhs.id
     }
 }
@@ -104,7 +115,7 @@ extension Reference {
 }
 
 private struct DirectStream: ~Copyable {
-    var set: MoveSet<Model.Element.Tracked>
+    var set: MoveSet<TrackedMember>
     var model = Reference()
     var rng: Model.Random
     var verdict: Model.Verdict
@@ -114,8 +125,8 @@ private struct DirectStream: ~Copyable {
 
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
-        self.set = MoveSet<Model.Element.Tracked>(
-            minimumCapacity: Index<Model.Element.Tracked>.Count(Cardinal(rng.below(17)))
+        self.set = MoveSet<TrackedMember>(
+            minimumCapacity: Index<TrackedMember>.Count(Cardinal(rng.below(17)))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -130,8 +141,8 @@ extension DirectStream {
         return minted
     }
 
-    func probe(_ member: (id: Ordinal, group: Ordinal)) -> Model.Element.Tracked {
-        Model.Element.Tracked(id: member.id, group: member.group, census: census)
+    func probe(_ member: (id: Ordinal, group: Ordinal)) -> TrackedMember {
+        TrackedMember(id: member.id, group: member.group, census: census)
     }
 
     mutating func insertFresh() {
@@ -197,7 +208,7 @@ extension DirectStream {
     mutating func walkOrder() {
         verdict.record("walk \(model.members.count)")
         var seen: [Ordinal] = []
-        set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
+        set.forEach { (member: borrowing TrackedMember) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
             verdict.diverged(["forEach walked \(seen), model insertion order \(expected)"])
@@ -213,11 +224,11 @@ extension DirectStream {
 
     func audit() -> [String] {
         var findings: [String] = []
-        if set.count != Index<Model.Element.Tracked>.Count(UInt(model.members.count)) {
+        if set.count != Index<TrackedMember>.Count(UInt(model.members.count)) {
             findings.append("count: set \(set.count), model \(model.members.count)")
         }
         var seen: [Ordinal] = []
-        set.forEach { (member: borrowing Model.Element.Tracked) in seen.append(member.id) }
+        set.forEach { (member: borrowing TrackedMember) in seen.append(member.id) }
         let expected = model.members.map { $0.id }
         if seen != expected {
             findings.append("order: set \(seen), model \(expected)")
@@ -494,12 +505,12 @@ extension `Set Model Tests`.`Set Model`.Integration {
 extension `Set Model Tests`.`Set Model`.Unit {
     @Test
     func `direct clone detaches and stays order-coherent`() {
-        var set = MoveSet<Model.Element.Tracked>(
-            minimumCapacity: Index<Model.Element.Tracked>.Count(4)
+        var set = MoveSet<TrackedMember>(
+            minimumCapacity: Index<TrackedMember>.Count(4)
         )
         let census = Model.Census()
-        set.insert(Model.Element.Tracked(id: 1, group: 0, census: census))
-        set.insert(Model.Element.Tracked(id: 2, group: 0, census: census))
+        set.insert(TrackedMember(id: 1, group: 0, census: census))
+        set.insert(TrackedMember(id: 2, group: 0, census: census))
 
         var original = CoWSet<Member>(minimumCapacity: Index<Member>.Count(4))
         original.insert(Member(id: 10, group: 1, census: census))
@@ -521,12 +532,12 @@ extension `Set Model Tests`.`Set Model`.`Edge Case` {
     func `duplicate hand-back returns the argument instance through the set door`() {
         let census = Model.Census()
         do {
-            var set = MoveSet<Model.Element.Tracked>(
-                minimumCapacity: Index<Model.Element.Tracked>.Count(4)
+            var set = MoveSet<TrackedMember>(
+                minimumCapacity: Index<TrackedMember>.Count(4)
             )
-            set.insert(Model.Element.Tracked(id: 1, group: 0, census: census))
+            set.insert(TrackedMember(id: 1, group: 0, census: census))
 
-            if let rejected = set.insert(Model.Element.Tracked(id: 1, group: 0, census: census)) {
+            if let rejected = set.insert(TrackedMember(id: 1, group: 0, census: census)) {
                 let serial = rejected.serial
                 #expect(serial == 1)
             } else {
