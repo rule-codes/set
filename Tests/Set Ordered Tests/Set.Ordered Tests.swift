@@ -50,7 +50,7 @@ extension `Set.Ordered Tests` {
             }
             _ = direct.remove(9)
             _ = direct.remove(0)
-            let directViolations = direct.take().checkCoherence()
+            let directViolations = Hash.Coherence.violations(direct.take())
             #expect(directViolations.isEmpty, "\(directViolations)")
         }
 
@@ -67,12 +67,6 @@ extension `Set.Ordered Tests` {
             let sharedViolations = shared.take().read { Hash.Coherence.violations($0) }
             #expect(sharedViolations.isEmpty, "\(sharedViolations)")
         }
-    }
-}
-
-extension Hash.Indexed<Buffer<HeapStorage<Int>>.Linear> {
-    fileprivate borrowing func checkCoherence() -> [String] {
-        Hash.Coherence.violations(self)
     }
 }
 
@@ -416,6 +410,7 @@ private enum OrderedProbe {}
 
 extension OrderedProbe {
 
+    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -442,6 +437,7 @@ private enum OrderedProbe2 {}
 
 extension OrderedProbe2 {
 
+    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

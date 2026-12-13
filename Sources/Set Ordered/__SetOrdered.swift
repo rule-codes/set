@@ -1,11 +1,46 @@
 public import Buffer
 public import Buffer_Linear
 public import Buffer_Sharing
+public import Cardinal
 public import Hash_Table
 public import Hash_Table_Indexed
 public import Index
 public import Memory
 public import Storage
+public import Tagged
+
+@_documentation(visibility: public)
+@frozen
+public struct __SetOrdered<S: ~Copyable>: ~Copyable {
+
+    @usableFromInline
+    package var store: S
+
+    @inlinable
+    public init(store: consuming S) {
+        self.store = store
+    }
+}
+
+extension __SetOrdered: Copyable where S: Copyable {}
+
+extension __SetOrdered: Sendable where S: Sendable & ~Copyable {}
+
+extension __SetOrdered: Equatable where S: Equatable {
+
+    @inlinable
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.store == rhs.store
+    }
+}
+
+extension __SetOrdered: Hashable where S: Hashable {
+
+    @inlinable
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(store)
+    }
+}
 
 extension __SetOrdered where S: ~Copyable {
 
@@ -89,15 +124,6 @@ extension __SetOrdered where S: ~Copyable {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    // swift-linter:disable:next bool public parameter
-    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
-    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(keepingCapacity: Bool)
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(
         capacity retention: Buffer<E>.Retention = .kept
@@ -111,17 +137,6 @@ extension __SetOrdered where S: ~Copyable {
                 minimumCapacity: capacity
             )
         )
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    // swift-linter:disable:next bool public parameter
-    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
-    public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(keepingCapacity: Bool)
-    where
-        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 }
 
@@ -148,5 +163,54 @@ extension __SetOrdered where S: ~Copyable {
     public func clone<E: Swift::Hashable>() -> Self
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
         Self(store: store.clone())
+    }
+}
+
+extension __SetOrdered where S: ~Copyable {
+
+    @inlinable
+    public consuming func take() -> S {
+        store
+    }
+}
+
+extension __SetOrdered where S: ~Copyable {
+
+    @inlinable
+    public init<E: Swift::Hashable & ~Copyable>(minimumCapacity: Tagged<E, Cardinal> = .zero)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        self.init(store: S(minimumCapacity: minimumCapacity))
+    }
+
+    @inlinable
+    public init<E: Swift::Hashable & SendableMetatype>(
+        minimumCapacity: Tagged<E, Cardinal> = .zero
+    )
+    where
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
+    {
+        self.init(
+            store: .init(
+                Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
+                    minimumCapacity: minimumCapacity
+                )
+            )
+        )
+    }
+
+    @inlinable
+    public init<E: Swift::Hashable & SendableMetatype & ~Copyable>(
+        minimumCapacity: Tagged<E, Cardinal> = .zero
+    )
+    where
+        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
+    {
+        self.init(
+            store: .init(
+                Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
+                    minimumCapacity: minimumCapacity
+                )
+            )
+        )
     }
 }

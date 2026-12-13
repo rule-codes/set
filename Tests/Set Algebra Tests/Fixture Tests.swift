@@ -3,13 +3,13 @@
     import Testing
 
     @Suite
-    struct Test {
+    struct `Fixture Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
     }
 
-    extension Test.Unit {
+    extension `Fixture Tests`.Unit {
 
         @Test
         func `isEmpty is true for the empty set`() {
@@ -115,7 +115,7 @@
         }
     }
 
-    extension Test.`Edge Case` {
+    extension `Fixture Tests`.`Edge Case` {
 
         @Test
         func `the empty set is disjoint with every set`() {
@@ -168,7 +168,7 @@
         }
     }
 
-    extension Test.Integration {
+    extension `Fixture Tests`.Integration {
 
         @Test
         func `subset and superset agree across a pair`() {

@@ -19,6 +19,3 @@ extension __Set.`Protocol` where Self: ~Copyable {
     @inlinable
     public var isEmpty: Bool { count == .zero }
 }
-
-@available(*, deprecated, renamed: "__SetProtocol")
-public typealias Membership = __SetProtocol

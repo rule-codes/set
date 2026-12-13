@@ -93,21 +93,10 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Cardinal", package: "cardinal"),
-            ]
-        ),
-        .testTarget(
-            name: "Decision Set Integration Tests",
-            dependencies: [
-                .target(name: "Set"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
-                .product(name: "Buffer", package: "buffer"),
-            ],
-            path: "Tests/Decision Set Integration Tests"
+            ]
         ),
         .testTarget(
             name: "Set Ordered Tests",

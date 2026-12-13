@@ -51,15 +51,9 @@ extension `Set Tests` {
             }
             _ = direct.remove(9)
             _ = direct.remove(0)
-            let directViolations = direct.take().checkCoherence()
+            let directViolations = Hash.Coherence.violations(direct.take())
             #expect(directViolations.isEmpty, "\(directViolations)")
         }
-    }
-}
-
-extension Hash.Indexed<Buffer<HeapStorage<Int>>.Linear> {
-    fileprivate borrowing func checkCoherence() -> [String] {
-        Hash.Coherence.violations(self)
     }
 }
 
@@ -238,6 +232,7 @@ extension SetItem: Swift::Hashable {
 private enum SetProbe {}
 
 extension SetProbe {
+    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -263,6 +258,7 @@ extension SetItem2: Swift::Hashable {
 private enum SetProbe2 {}
 
 extension SetProbe2 {
+    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

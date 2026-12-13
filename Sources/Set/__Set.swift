@@ -72,15 +72,6 @@ extension __Set where S: ~Copyable {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    // swift-linter:disable:next bool public parameter
-    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
-    public mutating func removeAll<E: Swift::Hashable & ~Copyable>(keepingCapacity: Bool)
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(
         capacity retention: Buffer<E>.Retention = .kept
@@ -94,17 +85,6 @@ extension __Set where S: ~Copyable {
                 minimumCapacity: capacity
             )
         )
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    // swift-linter:disable:next bool public parameter
-    // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
-    public mutating func removeAll<E: Swift::Hashable & SendableMetatype>(keepingCapacity: Bool)
-    where
-        S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 }
 
