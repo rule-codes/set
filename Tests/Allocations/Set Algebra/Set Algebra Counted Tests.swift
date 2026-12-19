@@ -57,9 +57,9 @@
         }
 
         @Test
-        func `symmetricDifference(_:) by hand`() {
-            Self.record("__Set.`Protocol`.symmetricDifference(_:)", expected: 2) {
-                Benchmark.consume(Self.lhs.symmetricDifference(Self.rhs))
+        func `symmetric(difference:) by hand`() {
+            Self.record("__Set.`Protocol`.symmetric(difference:)", expected: 2) {
+                Benchmark.consume(Self.lhs.symmetric(difference: Self.rhs))
             }
         }
 

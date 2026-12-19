@@ -52,7 +52,7 @@
         func `symmetric difference contains elements in exactly one`() {
             let a = fixture([1, 2, 3])
             let b = fixture([2, 3, 4])
-            #expect(toArray(a.symmetricDifference(b)) == [1, 4])
+            #expect(toArray(a.symmetric(difference: b)) == [1, 4])
         }
     }
 

@@ -64,10 +64,8 @@
         }
 
         @inlinable
-        // swift-linter:disable:next compound identifier
-        // REASON: the name of Swift.SetAlgebra.symmetricDifference(_:); a set type that adopts this protocol and SetAlgebra answers both with one method.
-        public func symmetricDifference<Other: __Set.`Protocol` & Iterable & ~Copyable>(
-            _ other: borrowing Other
+        public func symmetric<Other: __Set.`Protocol` & Iterable & ~Copyable>(
+            difference other: borrowing Other
         ) -> Self
         where
             Other.Element == Element,
