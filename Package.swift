@@ -72,9 +72,9 @@ let package = Package(
             name: "Set Algebra",
             dependencies: [
                 .target(name: "Set"),
-                .product(name: "Builder", package: "builder"),
-                .product(name: "Iterator", package: "iterator"),
-                .product(name: "Algebra", package: "algebra"),
+                .product(name: "Builder", package: "builder", condition: .when(traits: ["Algebra"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
+                .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),
             ]
         ),
         .target(
