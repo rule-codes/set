@@ -78,6 +78,19 @@ extension `Set.Ordered Tests` {
         @Suite struct Integration {}
 
         @Test
+        func `capacity holds the reserved room and grows with the members`() {
+            var s = Set<Int>.Ordered(minimumCapacity: 4)
+            #expect(s.capacity >= Index<Int>.Count(4))
+            var i = 0
+            while i < 32 {
+                s.insert(i)
+                i += 1
+            }
+            let count = s.count
+            #expect(s.capacity >= count)
+        }
+
+        @Test
         func `insert, contains, duplicate hand-back, remove, counts`() {
             var s = Set<Int>.Ordered(minimumCapacity: 4)
             let isEmpty = s.isEmpty
