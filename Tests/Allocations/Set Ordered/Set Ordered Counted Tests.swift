@@ -50,21 +50,30 @@
 
         @Test
         func `__SetOrdered.init(minimumCapacity:) by hand`() {
-            Self.record("__SetOrdered.init(minimumCapacity:)", expected: 4) {
+            Self.record(
+                "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 4
+            ) {
                 Benchmark.consume(__CountedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity))
             }
         }
 
         @Test
         func `__SetOrdered.init(minimumCapacity:) shared by hand`() {
-            Self.record("__SetOrdered.init(minimumCapacity:)", expected: 6) {
+            Self.record(
+                "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 6
+            ) {
                 Benchmark.consume(__CountedSharedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity))
             }
         }
 
         @Test
         func `__SetOrdered.init(minimumCapacity:) shared noncopyable by hand`() {
-            Self.record("__SetOrdered.init(minimumCapacity:)", expected: 3) {
+            Self.record(
+                "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 3
+            ) {
                 let set = __CountedSharedOrderedSet<__CountedOrderedToken>(minimumCapacity: .zero)
                 Benchmark.consume(set.isEmpty)
             }
