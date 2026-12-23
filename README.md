@@ -11,6 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/set", branch: "main")`
 - `.product(name: "Set", package: "set")`
 - `.product(name: "Set Ordered", package: "set")`
+- `.product(name: "Set Persistent", package: "set")`
 - `.product(name: "Set Algebra", package: "set")`
 - `.product(name: "Set Algebra Test Support", package: "set")`
 
@@ -18,6 +19,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Set` (library)
 - `Set Ordered` (library)
+- `Set Persistent` (library)
 - `Set Algebra` (library)
 - `Set Algebra Test Support` (library)
 

@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Set", targets: ["Set"]),
         .library(name: "Set Ordered", targets: ["Set Ordered"]),
+        .library(name: "Set Persistent", targets: ["Set Persistent"]),
         .library(name: "Set Algebra", targets: ["Set Algebra"]),
         .library(name: "Set Algebra Test Support", targets: ["Set Algebra Test Support"]),
     ],
@@ -23,10 +24,13 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/algebra", branch: "main"),
         .package(url: "https://github.com/rule-codes/builder", branch: "main"),
+        .package(url: "https://github.com/rule-codes/initialization", branch: "main"),
         .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/hash-table", branch: "main"),
+        .package(url: "https://github.com/rule-codes/hash-trie", branch: "main"),
+        .package(url: "https://github.com/rule-codes/empty", branch: "main"),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Memory"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
@@ -69,12 +73,26 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Set Persistent",
+            dependencies: [
+                .target(name: "Set"),
+                .product(name: "Hash Trie", package: "hash-trie"),
+                .product(name: "Empty", package: "empty"),
+                .product(name: "Store", package: "store"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Builder", package: "builder", condition: .when(traits: ["Algebra"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
+                .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),
+            ]
+        ),
+        .target(
             name: "Set Algebra",
             dependencies: [
                 .target(name: "Set"),
                 .product(name: "Builder", package: "builder", condition: .when(traits: ["Algebra"])),
                 .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
                 .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),
+                .product(name: "Initialization", package: "initialization", condition: .when(traits: ["Algebra"])),
             ]
         ),
         .target(
@@ -96,6 +114,12 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
+                .product(name: "Hash Table", package: "hash-table"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
+                .product(name: "Memory", package: "memory"),
             ]
         ),
         .testTarget(
@@ -107,6 +131,25 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
+                .product(name: "Hash Table", package: "hash-table"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .target(name: "Set"),
+                .product(name: "Storage", package: "storage"),
+            ]
+        ),
+        .testTarget(
+            name: "Set Persistent Tests",
+            dependencies: [
+                .target(name: "Set Persistent"),
+                .target(name: "Set Algebra"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
         .testTarget(

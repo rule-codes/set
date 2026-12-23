@@ -1,6 +1,4 @@
 #if Algebra
-    public import Index
-    public import Iterator
     public import Set_Algebra
 
     @_documentation(visibility: internal)
