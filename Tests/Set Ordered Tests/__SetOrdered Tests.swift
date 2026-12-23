@@ -1,0 +1,305 @@
+import Buffer
+import Buffer_Linear
+import Buffer_Sharing
+import Buffer_Test_Support
+import Hash_Table
+import Hash_Table_Indexed
+import Index
+import Memory
+import Ordinal
+import Set
+import Set_Ordered
+import Storage
+import Tagged
+import Testing
+
+private struct Generator: RandomNumberGenerator {
+    var random: Model.Random
+
+    mutating func next() -> UInt64 { random.next() }
+
+    mutating func below(_ bound: Int) -> Int { Int.random(in: 0..<bound, using: &self) }
+}
+
+private func slot<E: ~Copyable & ~Escapable>(_ number: Int) -> Index<E> {
+    Index<E>(_unchecked: Ordinal(UInt(number)))
+}
+
+private enum Operation: CaseIterable {
+    case insert, insertHeld, remove, removeRange, removeWhere
+    case swap, move, sort, reverse, shuffle, partition, replace
+}
+
+private struct Key: Swift::Hashable, Swift::Comparable {
+    let id: Int
+    var note = 0
+
+    func hash(into hasher: inout Hasher) { hasher.combine(id / 4) }
+
+    static func == (lhs: Key, rhs: Key) -> Bool { lhs.id == rhs.id }
+
+    static func < (lhs: Key, rhs: Key) -> Bool { lhs.id < rhs.id }
+}
+
+private typealias Column<E: Swift::Hashable & ~Copyable> =
+    Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>
+private typealias Unique = __SetOrdered<Column<Key>>
+private typealias Shared = __SetOrdered<Buffer<Column<Key>>.Shared>
+
+private struct UniqueStream: ~Copyable {
+    var held = Unique()
+    var model: [Key] = []
+    var generator: Generator
+    var next = 0
+}
+
+extension UniqueStream {
+    mutating func apply(_ operation: Operation) -> Bool {
+        let place = generator.below(model.count + 1)
+        if operation == .insert {
+            let key = Key(id: next)
+            next += 1
+            model.insert(key, at: place)
+            return held.insert(key, at: slot(place)) == nil
+        }
+        guard !model.isEmpty else { return true }
+        let first = generator.below(model.count)
+        let second = generator.below(model.count)
+        switch operation {
+        case .insert:
+            return false
+
+        case .insertHeld:
+            var key = model[first]
+            key.note = -1
+            return held.insert(key, at: slot(place))?.note == -1
+
+        case .remove:
+            return held.remove(at: slot(first)) == model.remove(at: first)
+
+        case .removeRange:
+            let bounds = min(first, place)..<max(first, place)
+            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
+            model.removeSubrange(bounds)
+
+        case .removeWhere:
+            let remainder = generator.below(7)
+            held.removeAll { $0.id % 7 == remainder }
+            model.removeAll { $0.id % 7 == remainder }
+
+        case .swap:
+            held.swap(at: slot(first), with: slot(second))
+            model.swapAt(first, second)
+
+        case .move:
+            held.move(at: slot(first), to: slot(second))
+            model.insert(model.remove(at: first), at: second)
+
+        case .sort:
+            if first % 2 == 0 {
+                held.sort()
+                model.sort()
+            } else {
+                held.sort { $0.id > $1.id }
+                model.sort { $0.id > $1.id }
+            }
+
+        case .reverse:
+            held.reverse()
+            model.reverse()
+
+        case .shuffle:
+            held.shuffle(using: &generator)
+            return adopt(from: 0)
+
+        case .partition:
+            let pivot = held.partition { $0.id % 3 == 0 }
+            let kept = model.filter { $0.id % 3 != 0 }
+            model = kept + model.filter { $0.id % 3 == 0 }
+            return pivot == slot(kept.count) && adopt(from: kept.count)
+
+        case .replace:
+            let note = model[first].note
+            model[first].note += 1
+            return held.replace(at: slot(first), with: model[first]).note == note
+        }
+        return true
+    }
+
+    func order() -> [Key] {
+        var order: [Key] = []
+        held.forEach { order.append($0) }
+        return order
+    }
+
+    mutating func adopt(from start: Int) -> Bool {
+        let order = order()
+        guard order.count == model.count, order[start...].sorted() == model[start...].sorted() else { return false }
+        model.replaceSubrange(start..., with: order[start...])
+        return true
+    }
+
+    func isCoherent() -> Bool {
+        guard order().map({ [$0.id, $0.note] }) == model.map({ [$0.id, $0.note] }) else { return false }
+        for (offset, key) in model.enumerated() {
+            let position = held.index(of: key)
+            guard position == slot(offset) else { return false }
+        }
+        return true
+    }
+}
+
+private struct SharedStream: ~Copyable {
+    var held = Shared()
+    var model: [Key] = []
+    var generator: Generator
+    var next = 0
+}
+
+extension SharedStream {
+    mutating func apply(_ operation: Operation) -> Bool {
+        let place = generator.below(model.count + 1)
+        if operation == .insert {
+            let key = Key(id: next)
+            next += 1
+            model.insert(key, at: place)
+            return held.insert(key, at: slot(place)) == nil
+        }
+        guard !model.isEmpty else { return true }
+        let first = generator.below(model.count)
+        let second = generator.below(model.count)
+        switch operation {
+        case .insert:
+            return false
+
+        case .insertHeld:
+            var key = model[first]
+            key.note = -1
+            return held.insert(key, at: slot(place))?.note == -1
+
+        case .remove:
+            return held.remove(at: slot(first)) == model.remove(at: first)
+
+        case .removeRange:
+            let bounds = min(first, place)..<max(first, place)
+            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
+            model.removeSubrange(bounds)
+
+        case .removeWhere:
+            let remainder = generator.below(7)
+            held.removeAll { $0.id % 7 == remainder }
+            model.removeAll { $0.id % 7 == remainder }
+
+        case .swap:
+            held.swap(at: slot(first), with: slot(second))
+            model.swapAt(first, second)
+
+        case .move:
+            held.move(at: slot(first), to: slot(second))
+            model.insert(model.remove(at: first), at: second)
+
+        case .sort:
+            if first % 2 == 0 {
+                held.sort()
+                model.sort()
+            } else {
+                held.sort { $0.id > $1.id }
+                model.sort { $0.id > $1.id }
+            }
+
+        case .reverse:
+            held.reverse()
+            model.reverse()
+
+        case .shuffle:
+            held.shuffle(using: &generator)
+            return adopt(from: 0)
+
+        case .partition:
+            let pivot = held.partition { $0.id % 3 == 0 }
+            let kept = model.filter { $0.id % 3 != 0 }
+            model = kept + model.filter { $0.id % 3 == 0 }
+            return pivot == slot(kept.count) && adopt(from: kept.count)
+
+        case .replace:
+            let note = model[first].note
+            model[first].note += 1
+            return held.replace(at: slot(first), with: model[first]).note == note
+        }
+        return true
+    }
+
+    func order() -> [Key] {
+        var order: [Key] = []
+        held.forEach { order.append($0) }
+        return order
+    }
+
+    mutating func adopt(from start: Int) -> Bool {
+        let order = order()
+        guard order.count == model.count, order[start...].sorted() == model[start...].sorted() else { return false }
+        model.replaceSubrange(start..., with: order[start...])
+        return true
+    }
+
+    func isCoherent() -> Bool {
+        guard order().map({ [$0.id, $0.note] }) == model.map({ [$0.id, $0.note] }) else { return false }
+        for (offset, key) in model.enumerated() {
+            let position = held.index(of: key)
+            guard position == slot(offset) else { return false }
+        }
+        return true
+    }
+}
+
+@Suite
+struct `__SetOrdered Tests` {
+
+    @Test(arguments: Model.seeds(default: [0x5EED_0001, 0xC0FF_EE42]))
+    func `every edit by position agrees with an array, and every key is found after it`(seed: UInt64) {
+        var stream = UniqueStream(generator: Generator(random: Model.Random(seed: seed)))
+        for step in 0..<300 {
+            let drawn = stream.generator.below(Operation.allCases.count * 2)
+            let operation = drawn < Operation.allCases.count ? Operation.allCases[drawn] : .insert
+            let agrees = stream.apply(operation)
+            let isCoherent = stream.isCoherent()
+            #expect(agrees && isCoherent, "step \(step), \(operation)")
+            guard agrees, isCoherent else { return }
+        }
+    }
+
+    @Test(arguments: Model.seeds(default: [0x5EED_0001, 0xC0FF_EE42]))
+    func `every edit by position of a shared set agrees with an array and leaves its copy as it was`(seed: UInt64) {
+        var stream = SharedStream(generator: Generator(random: Model.Random(seed: seed)))
+        for step in 0..<300 {
+            let drawn = stream.generator.below(Operation.allCases.count * 2)
+            let operation = drawn < Operation.allCases.count ? Operation.allCases[drawn] : .insert
+            let copy = SharedStream(held: stream.held, model: stream.model, generator: stream.generator)
+            let agrees = stream.apply(operation)
+            let isCoherent = stream.isCoherent() && copy.isCoherent()
+            #expect(agrees && isCoherent, "step \(step), \(operation)")
+            guard agrees, isCoherent else { return }
+        }
+    }
+
+    @Test
+    func `an insert in place keeps the capacity while some is left`() {
+        var made = Unique(minimumCapacity: 16)
+        let capacity = made.capacity
+        var next = 0
+        while made.count < capacity {
+            made.insert(Key(id: next), at: .zero)
+            next += 1
+        }
+        #expect(made.capacity == capacity)
+        #expect(made.first?.id == next - 1)
+    }
+
+    @Test
+    func `an insert past the end appends`() {
+        var made = Shared()
+        made.insert(Key(id: 1), at: slot(9))
+        made.insert(Key(id: 0), at: slot(9))
+        #expect(made.index(of: Key(id: 0)) == slot(1))
+    }
+}

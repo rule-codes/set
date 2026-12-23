@@ -136,6 +136,212 @@
         }
 
         @Test
+        func `__SetOrdered.insert(_:at:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.insert(_:at:)", expected: 0) {
+                Benchmark.consume(set.insert(9, at: Self.orderedIndex))
+                Benchmark.consume(set.remove(9))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.insert(_:at:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.insert(_:at:)", expected: 0) {
+                Benchmark.consume(set.insert(9, at: Self.orderedIndex))
+                Benchmark.consume(set.remove(9))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.remove(at:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.remove(at:)", expected: 0) {
+                Benchmark.consume(set.insert(9))
+                Benchmark.consume(set.remove(at: Self.orderedIndex))
+                Benchmark.consume(set.insert(2))
+                Benchmark.consume(set.remove(9))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.remove(at:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.remove(at:)", expected: 0) {
+                Benchmark.consume(set.insert(9))
+                Benchmark.consume(set.remove(at: Self.orderedIndex))
+                Benchmark.consume(set.insert(2))
+                Benchmark.consume(set.remove(9))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.remove(in:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.remove(in:)", expected: 0) {
+                set.remove(in: .zero..<Self.orderedIndex)
+                Benchmark.consume(set.insert(1))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.remove(in:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.remove(in:)", expected: 0) {
+                set.remove(in: .zero..<Self.orderedIndex)
+                Benchmark.consume(set.insert(1))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.removeAll(where:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.removeAll(where:)", expected: 0) {
+                set.removeAll { $0 == 3 }
+                Benchmark.consume(set.insert(3))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.removeAll(where:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.removeAll(where:)", expected: 0) {
+                set.removeAll { $0 == 3 }
+                Benchmark.consume(set.insert(3))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.replace(at:with:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.replace(at:with:)", expected: 0) {
+                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[Self.orderedIndex]))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.replace(at:with:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.replace(at:with:)", expected: 0) {
+                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[Self.orderedIndex]))
+            }
+        }
+
+        @Test
+        func `__SetOrdered.swap(at:with:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.swap(at:with:)", expected: 0) {
+                set.swap(at: .zero, with: Self.orderedIndex)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.swap(at:with:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.swap(at:with:)", expected: 0) {
+                set.swap(at: .zero, with: Self.orderedIndex)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.move(at:to:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.move(at:to:)", expected: 0) {
+                set.move(at: .zero, to: Self.orderedIndex)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.move(at:to:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.move(at:to:)", expected: 0) {
+                set.move(at: .zero, to: Self.orderedIndex)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.reverse() by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.reverse()", expected: 0) {
+                set.reverse()
+            }
+        }
+
+        @Test
+        func `__SetOrdered.reverse() shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.reverse()", expected: 0) {
+                set.reverse()
+            }
+        }
+
+        @Test
+        func `__SetOrdered.shuffle(using:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.shuffle(using:)", expected: 0) {
+                var generator = SystemRandomNumberGenerator()
+                set.shuffle(using: &generator)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.shuffle(using:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.shuffle(using:)", expected: 0) {
+                var generator = SystemRandomNumberGenerator()
+                set.shuffle(using: &generator)
+            }
+        }
+
+        @Test
+        func `__SetOrdered.partition(by:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.partition(by:)", expected: 0) {
+                Benchmark.consume(set.partition { $0 == 1 })
+            }
+        }
+
+        @Test
+        func `__SetOrdered.partition(by:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.partition(by:)", expected: 0) {
+                Benchmark.consume(set.partition { $0 == 1 })
+            }
+        }
+
+        @Test
+        func `__SetOrdered.sort() by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.sort()", expected: 1) {
+                set.sort()
+            }
+        }
+
+        @Test
+        func `__SetOrdered.sort() shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.sort()", expected: 1) {
+                set.sort()
+            }
+        }
+
+        @Test
+        func `__SetOrdered.sort(by:) by hand`() {
+            var set = Self.plainOrdered()
+            Self.record("__SetOrdered.sort(by:)", expected: 1) {
+                set.sort { $0 > $1 }
+            }
+        }
+
+        @Test
+        func `__SetOrdered.sort(by:) shared by hand`() {
+            var set = Self.sharedOrdered()
+            Self.record("__SetOrdered.sort(by:)", expected: 1) {
+                set.sort { $0 > $1 }
+            }
+        }
+
+        @Test
         func `__SetOrdered.contains(_:) by hand`() {
             let set = Self.plainOrdered()
             Self.record("__SetOrdered.contains(_:)", expected: 0) {
