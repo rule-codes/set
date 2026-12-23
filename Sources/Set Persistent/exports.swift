@@ -1,1 +1,3 @@
-@_exported public import Set
+#if Persistent
+    @_exported public import Set
+#endif

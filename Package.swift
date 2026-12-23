@@ -19,7 +19,8 @@ let package = Package(
         .library(name: "Set Algebra Test Support", targets: ["Set Algebra Test Support"]),
     ],
     traits: [
-        .trait(name: "Algebra", description: "Set Algebra: union, intersection, difference and powerset of memberships")
+        .trait(name: "Persistent", description: "Set Persistent: a set whose copies share what did not change"),
+        .trait(name: "Algebra", description: "Set Algebra: union, intersection, difference and powerset of memberships"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/algebra", branch: "main"),
@@ -76,10 +77,10 @@ let package = Package(
             name: "Set Persistent",
             dependencies: [
                 .target(name: "Set"),
-                .product(name: "Hash Trie", package: "hash-trie"),
-                .product(name: "Empty", package: "empty"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Index", package: "index"),
+                .product(name: "Hash Trie", package: "hash-trie", condition: .when(traits: ["Persistent"])),
+                .product(name: "Empty", package: "empty", condition: .when(traits: ["Persistent"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Persistent"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Persistent"])),
                 .product(name: "Builder", package: "builder", condition: .when(traits: ["Algebra"])),
                 .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algebra"])),
                 .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),

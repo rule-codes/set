@@ -1,4 +1,4 @@
-#if Algebra
+#if Algebra && Persistent
     public import Algebra
     public import Iterator
 

@@ -1,4 +1,4 @@
-#if Algebra
+#if Algebra && Persistent
     import Set_Algebra
     import Set_Persistent
     import Testing
