@@ -11,8 +11,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/set", branch: "main")`
 - `.product(name: "Set", package: "set")`
 - `.product(name: "Set Ordered", package: "set")`
-- `.product(name: "Set Persistent", package: "set")`
-- `.product(name: "Set Algebra", package: "set")`
+- `.product(name: "Set Persistent", package: "set")`, which needs `traits: ["Persistent"]` on the `.package` line
+- `.product(name: "Set Algebra", package: "set")`, which needs `traits: ["Algebra"]` on the `.package` line
 - `.product(name: "Set Algebra Test Support", package: "set")`
 
 ## Products
@@ -25,8 +25,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Traits
 
-- `Algebra`
 - `Persistent`
+- `Algebra`
 
 ## Platforms
 
@@ -54,3 +54,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `__Set.Ordered` (typealias)
 - `__SetOrdered` (struct)
+
+### Set_Persistent
+
+- `__Set.Persistent` (typealias)
+- `__SetPersistent` (struct)
+- `__SetPersistent.IterableIterator` (typealias)
+- `__SetPersistent.Iterator` (struct)
