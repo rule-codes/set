@@ -218,6 +218,25 @@ extension __SetOrdered where S: ~Copyable {
 extension __SetOrdered where S: ~Copyable {
 
     @inlinable
+    public func withSpan<E: Swift::Hashable & ~Copyable, R: ~Copyable, Failure: Swift::Error>(
+        _ body: (Swift::Span<E>) throws(Failure) -> R
+    ) throws(Failure) -> R
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        try store.withSpan(body)
+    }
+
+    @inlinable
+    public func withSpan<E: Swift::Hashable & ~Copyable, R: ~Copyable, Failure: Swift::Error>(
+        _ body: (Swift::Span<E>) throws(Failure) -> R
+    ) throws(Failure) -> R
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
+        try store.read { column throws(Failure) -> R in try column.withSpan(body) }
+    }
+}
+
+extension __SetOrdered where S: ~Copyable {
+
+    @inlinable
     public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Tagged<E, Cardinal>)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
         store.reserve(minimum: minimumCapacity)

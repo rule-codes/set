@@ -283,6 +283,18 @@ struct `__SetOrdered Tests` {
     }
 
     @Test
+    func `the span holds the members in their order`() {
+        var held = Shared()
+        for id in [2, 0, 1] { held.insert(Key(id: id)) }
+        let ids = held.withSpan { span in
+            var ids: [Int] = []
+            for index in span.indices { ids.append(span[index].id) }
+            return ids
+        }
+        #expect(ids == [2, 0, 1])
+    }
+
+    @Test
     func `reserving a capacity keeps the order, and a copy keeps its own`() {
         var held = Shared()
         for id in 0..<10 { held.insert(Key(id: id)) }
