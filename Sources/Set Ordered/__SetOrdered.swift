@@ -218,6 +218,21 @@ extension __SetOrdered where S: ~Copyable {
 extension __SetOrdered where S: ~Copyable {
 
     @inlinable
+    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        store.reserve(minimum: minimumCapacity)
+    }
+
+    @inlinable
+    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
+        store.modify { $0.reserve(minimum: minimumCapacity) }
+    }
+}
+
+extension __SetOrdered where S: ~Copyable {
+
+    @inlinable
     @discardableResult
     public mutating func insert<E: Swift::Hashable & ~Copyable>(_ element: consuming E, at position: Index<E>) -> E?
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {

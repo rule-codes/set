@@ -283,6 +283,18 @@ struct `__SetOrdered Tests` {
     }
 
     @Test
+    func `reserving a capacity keeps the order, and a copy keeps its own`() {
+        var held = Shared()
+        for id in 0..<10 { held.insert(Key(id: id)) }
+        let copy = held
+        held.reserve(minimum: Index<Key>.Count(UInt(100)))
+        #expect(held.capacity >= Index<Key>.Count(UInt(100)))
+        #expect(copy.capacity < Index<Key>.Count(UInt(100)))
+        #expect(held.index(of: Key(id: 7)) == slot(7))
+        #expect(held.count == copy.count)
+    }
+
+    @Test
     func `an insert in place keeps the capacity while some is left`() {
         var made = Unique(minimumCapacity: 16)
         let capacity = made.capacity
