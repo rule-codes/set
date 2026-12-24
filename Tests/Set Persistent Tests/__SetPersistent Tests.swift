@@ -21,6 +21,13 @@
         }
 
         @Test
+        func `the trie of a set makes that set again`() {
+            var set = Set<Int>.Persistent()
+            for id in 0..<10 { set.insert(id) }
+            #expect(Set<Int>.Persistent(trie: set.trie) == set)
+        }
+
+        @Test
         func `removeAll empties one copy`() {
             var set = Set<Int>.Persistent()
             for id in 0..<10 { set.insert(id) }

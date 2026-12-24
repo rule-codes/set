@@ -8,17 +8,16 @@
     @frozen
     public struct __SetPersistent<Element: Swift::Hashable> {
 
-        @usableFromInline
-        var trie: Hash.Trie<Element, Empty<Element>>
+        public var trie: Hash.Trie<Element, Empty<Element>>
 
         @inlinable
-        init(_ trie: Hash.Trie<Element, Empty<Element>>) {
+        public init(trie: Hash.Trie<Element, Empty<Element>>) {
             self.trie = trie
         }
 
         @inlinable
         public init() {
-            self.init(.init())
+            self.init(trie: .init())
         }
     }
 
@@ -76,17 +75,17 @@
     extension __SetPersistent {
 
         @inlinable
-        public func union(_ other: Self) -> Self { Self(trie.algebra.union(other.trie)) }
+        public func union(_ other: Self) -> Self { Self(trie: trie.algebra.union(other.trie)) }
 
         @inlinable
-        public func intersection(_ other: Self) -> Self { Self(trie.algebra.intersection(other.trie)) }
+        public func intersection(_ other: Self) -> Self { Self(trie: trie.algebra.intersection(other.trie)) }
 
         @inlinable
-        public func subtracting(_ other: Self) -> Self { Self(trie.algebra.subtract(other.trie)) }
+        public func subtracting(_ other: Self) -> Self { Self(trie: trie.algebra.subtract(other.trie)) }
 
         @inlinable
         public func symmetric(difference other: Self) -> Self {
-            Self(trie.algebra.symmetric.difference(other.trie))
+            Self(trie: trie.algebra.symmetric.difference(other.trie))
         }
     }
 
