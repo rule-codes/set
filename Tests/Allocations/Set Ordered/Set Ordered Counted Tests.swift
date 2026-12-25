@@ -80,6 +80,26 @@
         }
 
         @Test
+        func `an empty Set.Ordered allocates nothing`() {
+            Self.record(
+                "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) {
+                Benchmark.consume(__CountedOrderedSet<Swift.String>())
+            }
+        }
+
+        @Test
+        func `an empty shared Set.Ordered allocates only the box its copies share`() {
+            Self.record(
+                "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 1
+            ) {
+                Benchmark.consume(__CountedSharedOrderedSet<Swift.String>())
+            }
+        }
+
+        @Test
         func `__SetOrdered.count by hand`() {
             let set = Self.plainOrdered()
             Self.record("__SetOrdered.count", expected: 0) { Benchmark.consume(set.count) }
