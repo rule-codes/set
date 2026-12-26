@@ -307,6 +307,20 @@ struct `__SetOrdered Tests` {
     }
 
     @Test
+    func `the unique set keeps its order through reserving, and its span shows it`() {
+        var held = Unique()
+        for id in [2, 0, 1] { held.insert(Key(id: id)) }
+        held.reserve(minimum: Index<Key>.Count(UInt(100)))
+        #expect(held.capacity >= Index<Key>.Count(UInt(100)))
+        let ids = held.withSpan { span in
+            var ids: [Int] = []
+            for index in span.indices { ids.append(span[index].id) }
+            return ids
+        }
+        #expect(ids == [2, 0, 1])
+    }
+
+    @Test
     func `an insert in place keeps the capacity while some is left`() {
         var made = Unique(minimumCapacity: 16)
         let capacity = made.capacity
