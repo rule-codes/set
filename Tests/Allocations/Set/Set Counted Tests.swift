@@ -105,7 +105,10 @@
         func `__Set.insert(_:) by hand`() {
             var set = Set::Set<Swift.Int>(minimumCapacity: Self.setCapacity)
             var element = 0
-            Self.record("__Set.insert(_:)", expected: 0) {
+            Self.record(
+                "__Set.insert(_: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) {
                 element += 1
                 Benchmark.consume(set.insert(element))
             }
@@ -115,7 +118,10 @@
         func `__Set.insert(_:) shared by hand`() {
             var set = __CountedSharedSet<Swift.Int>(minimumCapacity: Self.setCapacity)
             var element = 0
-            Self.record("__Set.insert(_:)", expected: 0) {
+            Self.record(
+                "__Set.insert(_: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 element += 1
                 Benchmark.consume(set.insert(element))
             }
@@ -124,20 +130,29 @@
         @Test
         func `__Set.contains(_:) by hand`() {
             let set = Self.plainSet()
-            Self.record("__Set.contains(_:)", expected: 0) { Benchmark.consume(set.contains(Self.setElement)) }
+            Self.record(
+                "__Set.contains(_: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) { Benchmark.consume(set.contains(Self.setElement)) }
         }
 
         @Test
         func `__Set.contains(_:) shared by hand`() {
             let set = Self.sharedSet()
-            Self.record("__Set.contains(_:)", expected: 0) { Benchmark.consume(set.contains(Self.setElement)) }
+            Self.record(
+                "__Set.contains(_: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 0
+            ) { Benchmark.consume(set.contains(Self.setElement)) }
         }
 
         @Test
         func `__Set.remove(_:) by hand`() {
             var set = Self.plainSet()
             var element = 0
-            Self.record("__Set.remove(_:)", expected: 0) {
+            Self.record(
+                "__Set.remove(_: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) {
                 element += 1
                 Benchmark.consume(set.remove(element))
             }
@@ -147,7 +162,10 @@
         func `__Set.remove(_:) shared by hand`() {
             var set = Self.sharedSet()
             var element = 0
-            Self.record("__Set.remove(_:)", expected: 0) {
+            Self.record(
+                "__Set.remove(_: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 element += 1
                 Benchmark.consume(set.remove(element))
             }
@@ -156,39 +174,57 @@
         @Test
         func `__Set.removeAll(capacity:) by hand`() {
             var set = Self.plainSet()
-            Self.record("__Set.removeAll(capacity:)", expected: 0) { set.removeAll(capacity: .kept) }
+            Self.record(
+                "__Set.removeAll(capacity: Buffer<E>.Retention) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) { set.removeAll(capacity: .kept) }
             Benchmark.consume(set.count)
         }
 
         @Test
         func `__Set.removeAll(capacity:) shared by hand`() {
             var set = Self.sharedSet()
-            Self.record("__Set.removeAll(capacity:)", expected: 6) { set.removeAll(capacity: .kept) }
+            Self.record(
+                "__Set.removeAll(capacity: Buffer<E>.Retention) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 6
+            ) { set.removeAll(capacity: .kept) }
             Benchmark.consume(set.count)
         }
 
         @Test
         func `__Set.forEach(_:) by hand`() {
             let set = Self.plainSet()
-            Self.record("__Set.forEach(_:)", expected: 0) { set.forEach { Benchmark.consume($0) } }
+            Self.record(
+                "__Set.forEach(_: (borrowing E) -> Void) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 0
+            ) { set.forEach { Benchmark.consume($0) } }
         }
 
         @Test
         func `__Set.forEach(_:) shared by hand`() {
             let set = Self.sharedSet()
-            Self.record("__Set.forEach(_:)", expected: 0) { set.forEach { Benchmark.consume($0) } }
+            Self.record(
+                "__Set.forEach(_: (borrowing E) -> Void) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
+                expected: 0
+            ) { set.forEach { Benchmark.consume($0) } }
         }
 
         @Test
         func `__Set.clone() by hand`() {
             let set = Self.plainSet()
-            Self.record("__Set.clone()", expected: 4) { Benchmark.consume(set.clone()) }
+            Self.record(
+                "__Set.clone() where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
+                expected: 4
+            ) { Benchmark.consume(set.clone()) }
         }
 
         @Test
         func `__Set.clone() shared by hand`() {
             let set = Self.sharedSet()
-            Self.record("__Set.clone()", expected: 6) { Benchmark.consume(set.clone()) }
+            Self.record(
+                "__Set.clone() where S: Copyable, S: Store.Protocol",
+                expected: 6
+            ) { Benchmark.consume(set.clone()) }
         }
 
         @Test
