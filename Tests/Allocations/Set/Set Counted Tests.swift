@@ -33,12 +33,9 @@
     }
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let setCapacity = Tagged<Swift.Int, Cardinal>(16 as Swift.UInt)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let setElement: Swift.Int = 2
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let membership = __CountedMembership(elements: [1, 2])
+        static let setCapacity = Tagged<Swift.Int, Cardinal>(16 as Swift.UInt)
+        static let setElement: Swift.Int = 2
+        static let membership = __CountedMembership(elements: [1, 2])
 
         static func plainSet() -> Set::Set<Swift.Int> {
             var set = Set::Set<Swift.Int>(minimumCapacity: Self.setCapacity)

@@ -32,10 +32,8 @@
     }
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let lhs = __CountedFixture([1, 2, 3])
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let rhs = __CountedFixture([2, 3, 4])
+        static let lhs = __CountedFixture([1, 2, 3])
+        static let rhs = __CountedFixture([2, 3, 4])
 
         @Test
         func `union(_:) by hand`() {

@@ -169,45 +169,59 @@ extension `Set Tests` {
             #expect(aEmpty)
             #expect(bHas)
         }
+
+        @Test
+        func `removing all members keeps the capacity or releases it, as asked`() {
+            var set = CoWSet<Int>(minimumCapacity: 64)
+            set.insert(1)
+            let capacity = set.capacity
+            set.removeAll(capacity: .kept)
+            #expect(set.isEmpty)
+            #expect(set.capacity >= capacity)
+            set.insert(1)
+            set.removeAll(capacity: .released)
+            #expect(set.isEmpty)
+            #expect(set.capacity < capacity)
+        }
     }
 }
 
 extension `Set Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set Teardown Tests` {
 
         @Test
         func `move-only members flow through and tear down exactly once`() {
-            SetProbe.reset()
+            let probe = SetProbe()
             do {
                 var s = MoveSet<SetItem>(minimumCapacity: 4)
-                s.insert(SetItem(1))
-                s.insert(SetItem(2))
-                let has = s.contains(SetItem(2))
+                s.insert(SetItem(1, probe))
+                s.insert(SetItem(2, probe))
+                let has = s.contains(SetItem(2, probe))
                 #expect(has)
-                if let removed: SetItem = s.remove(SetItem(1)) {
+                if let removed: SetItem = s.remove(SetItem(1, probe)) {
                     let id = removed.id
                     #expect(id == 1)
                 } else {
                     Issue.record("expected the removed member")
                 }
             }
-            let all = SetProbe.destroyedSorted
+            let all = probe.destroyed.sorted()
             let twos = all.filter { $0 == 2 }.count
             #expect(twos == 2)
         }
 
         @Test
         func `the boxed move-only lane tears down via the box drain`() {
-            SetProbe2.reset()
+            let probe = SetProbe()
             do {
-                var s = __Set<Buffer<OrderedColumn<SetItem2>>.Shared>(minimumCapacity: 4)
-                s.insert(SetItem2(7))
-                s.insert(SetItem2(8))
+                var s = __Set<Buffer<OrderedColumn<SetItem>>.Shared>(minimumCapacity: 4)
+                s.insert(SetItem(7, probe))
+                s.insert(SetItem(8, probe))
                 let n = s.count
-                #expect(n == Index<SetItem2>.Count(2))
+                #expect(n == Index<SetItem>.Count(2))
             }
-            let all = SetProbe2.destroyedSorted
+            let all = probe.destroyed.sorted()
             #expect(all == [7, 8])
         }
     }
@@ -215,8 +229,14 @@ extension `Set Tests` {
 
 private struct SetItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { SetProbe.recordDestroy(id) }
+    private let probe: SetProbe
+
+    init(_ id: Int, _ probe: SetProbe) {
+        self.id = id
+        self.probe = probe
+    }
+
+    deinit { probe.destroyed.append(id) }
 }
 
 extension SetItem: Swift::Hashable {
@@ -229,40 +249,8 @@ extension SetItem: Swift::Hashable {
     }
 }
 
-private enum SetProbe {}
-
-extension SetProbe {
-    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct SetItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { SetProbe2.recordDestroy(id) }
-}
-
-extension SetItem2: Swift::Hashable {
-    borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-
-    static func == (lhs: borrowing SetItem2, rhs: borrowing SetItem2) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
-private enum SetProbe2 {}
-
-extension SetProbe2 {
-    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+private final class SetProbe {
+    var destroyed: [Int] = []
 }
 
 extension `Set Tests` {

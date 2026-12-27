@@ -340,7 +340,7 @@ extension `Set.Ordered Tests` {
 }
 
 extension `Set.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set.Ordered Teardown Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -348,56 +348,56 @@ extension `Set.Ordered Tests` {
 
         @Test
         func `move-only members flow through and tear down exactly once`() {
-            OrderedProbe.reset()
+            let probe = OrderedProbe()
             do {
                 var s = Set<OrderedItem>.Ordered(minimumCapacity: 4)
-                s.insert(OrderedItem(1))
-                s.insert(OrderedItem(2))
-                let has = s.contains(OrderedItem(2))
+                s.insert(OrderedItem(1, probe))
+                s.insert(OrderedItem(2, probe))
+                let has = s.contains(OrderedItem(2, probe))
                 #expect(has)
-                if let removed: OrderedItem = s.remove(OrderedItem(1)) {
+                if let removed: OrderedItem = s.remove(OrderedItem(1, probe)) {
                     let id = removed.id
                     #expect(id == 1)
                 } else {
                     Issue.record("expected the removed member")
                 }
             }
-            let all = OrderedProbe.destroyedSorted
+            let all = probe.destroyed.sorted()
             let twos = all.filter { $0 == 2 }.count
             #expect(twos == 2)
         }
 
         @Test
         func `positional reads borrow move-only members in place`() {
-            OrderedProbe.reset()
+            let probe = OrderedProbe()
             do {
                 var s = Set<OrderedItem>.Ordered(minimumCapacity: 4)
-                s.insert(OrderedItem(7))
-                s.insert(OrderedItem(8))
-                let id0 = s[0].id
-                let id1 = s[1].id
+                s.insert(OrderedItem(7, probe))
+                s.insert(OrderedItem(8, probe))
+                let id0 = s[unchecked: 0].id
+                let id1 = s[unchecked: 1].id
                 #expect(id0 == 7)
                 #expect(id1 == 8)
-                let pos = s.index(of: OrderedItem(8))
+                let pos = s.index(of: OrderedItem(8, probe))
                 #expect(pos == 1)
             }
-            let sevens = OrderedProbe.destroyedSorted.filter { $0 == 7 }.count
+            let sevens = probe.destroyed.sorted().filter { $0 == 7 }.count
             #expect(sevens == 1)
         }
 
         @Test
         func `the boxed move-only lane tears down via the box drain`() {
-            OrderedProbe2.reset()
+            let probe = OrderedProbe()
             do {
-                var s = __Set<Buffer<OrderedColumn<OrderedItem2>>.Shared>.Ordered(
+                var s = __Set<Buffer<OrderedColumn<OrderedItem>>.Shared>.Ordered(
                     minimumCapacity: 4
                 )
-                s.insert(OrderedItem2(7))
-                s.insert(OrderedItem2(8))
+                s.insert(OrderedItem(7, probe))
+                s.insert(OrderedItem(8, probe))
                 let n = s.count
-                #expect(n == Index<OrderedItem2>.Count(2))
+                #expect(n == Index<OrderedItem>.Count(2))
             }
-            let all = OrderedProbe2.destroyedSorted
+            let all = probe.destroyed.sorted()
             #expect(all == [7, 8])
         }
     }
@@ -405,8 +405,14 @@ extension `Set.Ordered Tests` {
 
 private struct OrderedItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { OrderedProbe.recordDestroy(id) }
+    private let probe: OrderedProbe
+
+    init(_ id: Int, _ probe: OrderedProbe) {
+        self.id = id
+        self.probe = probe
+    }
+
+    deinit { probe.destroyed.append(id) }
 }
 
 extension OrderedItem: Swift::Hashable {
@@ -419,42 +425,8 @@ extension OrderedItem: Swift::Hashable {
     }
 }
 
-private enum OrderedProbe {}
-
-extension OrderedProbe {
-
-    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct OrderedItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { OrderedProbe2.recordDestroy(id) }
-}
-
-extension OrderedItem2: Swift::Hashable {
-    borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-
-    static func == (lhs: borrowing OrderedItem2, rhs: borrowing OrderedItem2) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
-private enum OrderedProbe2 {}
-
-extension OrderedProbe2 {
-
-    // SAFETY: only the tests of one `.serialized` suite write it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+private final class OrderedProbe {
+    var destroyed: [Int] = []
 }
 
 extension `Set.Ordered Tests` {

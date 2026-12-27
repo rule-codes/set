@@ -29,12 +29,9 @@
     }
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let orderedCapacity = Tagged<Swift.Int, Cardinal>(16 as Swift.UInt)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let orderedElement: Swift.Int = 2
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let orderedIndex: Index<Swift.Int> = 1
+        static let orderedCapacity = Tagged<Swift.Int, Cardinal>(16 as Swift.UInt)
+        static let orderedElement: Swift.Int = 2
+        static let orderedIndex: Index<Swift.Int> = 1
 
         static func plainOrdered() -> __CountedOrderedSet<Swift.Int> {
             var set = __CountedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity)
@@ -121,6 +118,12 @@
         func `__SetOrdered.subscript(_:) by hand`() {
             let set = Self.plainOrdered()
             Self.record("__SetOrdered.subscript(_:)", expected: 0) { Benchmark.consume(set[Self.orderedIndex]) }
+        }
+
+        @Test
+        func `__SetOrdered.subscript(unchecked:) by hand`() {
+            let set = Self.plainOrdered()
+            Self.record("__SetOrdered.subscript(unchecked:)", expected: 0) { Benchmark.consume(set[unchecked: Self.orderedIndex]) }
         }
 
         @Test
@@ -220,7 +223,7 @@
                 "__SetOrdered.remove(in: Swift::Range<Index<E>>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 0
             ) {
-                set.remove(in: .zero..<Self.orderedIndex)
+                Benchmark.consume(set.remove(in: .zero..<Self.orderedIndex))
                 Benchmark.consume(set.insert(1))
             }
         }
@@ -232,7 +235,7 @@
                 "__SetOrdered.remove(in: Swift::Range<Index<E>>) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 0
             ) {
-                set.remove(in: .zero..<Self.orderedIndex)
+                Benchmark.consume(set.remove(in: .zero..<Self.orderedIndex))
                 Benchmark.consume(set.insert(1))
             }
         }
@@ -268,7 +271,7 @@
                 "__SetOrdered.replace(at: Index<E>, with: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 0
             ) {
-                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[Self.orderedIndex]))
+                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[unchecked: Self.orderedIndex]))
             }
         }
 
@@ -279,7 +282,7 @@
                 "__SetOrdered.replace(at: Index<E>, with: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 0
             ) {
-                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[Self.orderedIndex]))
+                Benchmark.consume(set.replace(at: Self.orderedIndex, with: set[unchecked: Self.orderedIndex]))
             }
         }
 
@@ -290,7 +293,7 @@
                 "__SetOrdered.swap(at: Index<E>, with: Index<E>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 0
             ) {
-                set.swap(at: .zero, with: Self.orderedIndex)
+                Benchmark.consume(set.swap(at: .zero, with: Self.orderedIndex))
             }
         }
 
@@ -301,7 +304,7 @@
                 "__SetOrdered.swap(at: Index<E>, with: Index<E>) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 0
             ) {
-                set.swap(at: .zero, with: Self.orderedIndex)
+                Benchmark.consume(set.swap(at: .zero, with: Self.orderedIndex))
             }
         }
 
@@ -312,7 +315,7 @@
                 "__SetOrdered.move(at: Index<E>, to: Index<E>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 0
             ) {
-                set.move(at: .zero, to: Self.orderedIndex)
+                Benchmark.consume(set.move(at: .zero, to: Self.orderedIndex))
             }
         }
 
@@ -323,7 +326,7 @@
                 "__SetOrdered.move(at: Index<E>, to: Index<E>) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 0
             ) {
-                set.move(at: .zero, to: Self.orderedIndex)
+                Benchmark.consume(set.move(at: .zero, to: Self.orderedIndex))
             }
         }
 

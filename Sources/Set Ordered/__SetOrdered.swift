@@ -272,9 +272,10 @@ extension __SetOrdered where S: ~Copyable {
     public mutating func replace<E: Swift::Hashable & ~Copyable>(
         at position: Index<E>,
         with replacement: consuming E
-    ) -> E
+    ) -> E?
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        store.replace(at: position, with: replacement)
+        guard holds(position), store[position] == replacement else { return nil }
+        return store.replace(at: position, with: replacement)
     }
 
     @inlinable
@@ -282,10 +283,11 @@ extension __SetOrdered where S: ~Copyable {
     public mutating func replace<E: Swift::Hashable & ~Copyable>(
         at position: Index<E>,
         with replacement: consuming E
-    ) -> E
+    ) -> E?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
         store.modify(consuming: replacement) { column, replacement in
-            column.replace(at: position, with: replacement)
+            guard position < column.count.map(Ordinal.init), column[position] == replacement else { return nil }
+            return column.replace(at: position, with: replacement)
         }
     }
 }
@@ -294,28 +296,34 @@ extension __SetOrdered where S: ~Copyable {
 
     @inlinable
     @discardableResult
-    public mutating func remove<E: Swift::Hashable & ~Copyable>(at position: Index<E>) -> E
+    public mutating func remove<E: Swift::Hashable & ~Copyable>(at position: Index<E>) -> E?
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
-        store.remove(at: position)
+        guard holds(position) else { return nil }
+        return store.remove(at: position)
     }
 
     @inlinable
     @discardableResult
-    public mutating func remove<E: Swift::Hashable & ~Copyable>(at position: Index<E>) -> E
+    public mutating func remove<E: Swift::Hashable & ~Copyable>(at position: Index<E>) -> E?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
-        store.modify { $0.remove(at: position) }
+        guard holds(position) else { return nil }
+        return store.modify { $0.remove(at: position) }
     }
 
     @inlinable
-    public mutating func remove<E: Swift::Hashable & ~Copyable>(in bounds: Swift::Range<Index<E>>)
+    public mutating func remove<E: Swift::Hashable & ~Copyable>(in bounds: Swift::Range<Index<E>>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        guard bounds.upperBound <= store.count.map(Ordinal.init) else { return false }
         store.remove(in: bounds)
+        return true
     }
 
     @inlinable
-    public mutating func remove<E: Swift::Hashable & ~Copyable>(in bounds: Swift::Range<Index<E>>)
+    public mutating func remove<E: Swift::Hashable & ~Copyable>(in bounds: Swift::Range<Index<E>>) -> Bool
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
+        guard bounds.upperBound <= store.count.map(Ordinal.init) else { return false }
         store.modify { $0.remove(in: bounds) }
+        return true
     }
 
     @inlinable
@@ -334,27 +342,35 @@ extension __SetOrdered where S: ~Copyable {
 extension __SetOrdered where S: ~Copyable {
 
     @inlinable
-    public mutating func swap<E: Swift::Hashable & ~Copyable>(at i: Index<E>, with j: Index<E>)
+    public mutating func swap<E: Swift::Hashable & ~Copyable>(at i: Index<E>, with j: Index<E>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        guard holds(i), holds(j) else { return false }
         store.swap(at: i, with: j)
+        return true
     }
 
     @inlinable
-    public mutating func swap<E: Swift::Hashable & ~Copyable>(at i: Index<E>, with j: Index<E>)
+    public mutating func swap<E: Swift::Hashable & ~Copyable>(at i: Index<E>, with j: Index<E>) -> Bool
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
+        guard holds(i), holds(j) else { return false }
         store.modify { $0.swap(at: i, with: j) }
+        return true
     }
 
     @inlinable
-    public mutating func move<E: Swift::Hashable & ~Copyable>(at source: Index<E>, to destination: Index<E>)
+    public mutating func move<E: Swift::Hashable & ~Copyable>(at source: Index<E>, to destination: Index<E>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
+        guard holds(source), holds(destination) else { return false }
         store.move(at: source, to: destination)
+        return true
     }
 
     @inlinable
-    public mutating func move<E: Swift::Hashable & ~Copyable>(at source: Index<E>, to destination: Index<E>)
+    public mutating func move<E: Swift::Hashable & ~Copyable>(at source: Index<E>, to destination: Index<E>) -> Bool
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
+        guard holds(source), holds(destination) else { return false }
         store.modify { $0.move(at: source, to: destination) }
+        return true
     }
 
     @inlinable

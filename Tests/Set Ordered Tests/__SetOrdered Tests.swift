@@ -79,8 +79,8 @@ extension UniqueStream {
 
         case .removeRange:
             let bounds = min(first, place)..<max(first, place)
-            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
             model.removeSubrange(bounds)
+            return held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
 
         case .removeWhere:
             let remainder = generator.below(7)
@@ -88,12 +88,12 @@ extension UniqueStream {
             model.removeAll { $0.id % 7 == remainder }
 
         case .swap:
-            held.swap(at: slot(first), with: slot(second))
             model.swapAt(first, second)
+            return held.swap(at: slot(first), with: slot(second))
 
         case .move:
-            held.move(at: slot(first), to: slot(second))
             model.insert(model.remove(at: first), at: second)
+            return held.move(at: slot(first), to: slot(second))
 
         case .sort:
             if first % 2 == 0 {
@@ -121,7 +121,7 @@ extension UniqueStream {
         case .replace:
             let note = model[first].note
             model[first].note += 1
-            return held.replace(at: slot(first), with: model[first]).note == note
+            return held.replace(at: slot(first), with: model[first])?.note == note
         }
         return true
     }
@@ -182,8 +182,8 @@ extension SharedStream {
 
         case .removeRange:
             let bounds = min(first, place)..<max(first, place)
-            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
             model.removeSubrange(bounds)
+            return held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
 
         case .removeWhere:
             let remainder = generator.below(7)
@@ -191,12 +191,12 @@ extension SharedStream {
             model.removeAll { $0.id % 7 == remainder }
 
         case .swap:
-            held.swap(at: slot(first), with: slot(second))
             model.swapAt(first, second)
+            return held.swap(at: slot(first), with: slot(second))
 
         case .move:
-            held.move(at: slot(first), to: slot(second))
             model.insert(model.remove(at: first), at: second)
+            return held.move(at: slot(first), to: slot(second))
 
         case .sort:
             if first % 2 == 0 {
@@ -224,7 +224,7 @@ extension SharedStream {
         case .replace:
             let note = model[first].note
             model[first].note += 1
-            return held.replace(at: slot(first), with: model[first]).note == note
+            return held.replace(at: slot(first), with: model[first])?.note == note
         }
         return true
     }
@@ -340,4 +340,121 @@ struct `__SetOrdered Tests` {
         made.insert(Key(id: 0), at: slot(9))
         #expect(made.index(of: Key(id: 0)) == slot(1))
     }
+
+    @Test
+    func `an edit at a position that holds no member is refused and changes nothing`() {
+        var held = Unique()
+        for id in 0..<3 { held.insert(Key(id: id)) }
+        for (inside, outside) in [(0, 3), (2, 3), (1, 9)] {
+            #expect(held.remove(at: slot(outside)) == nil)
+            let removed = held.remove(in: slot(inside)..<slot(outside + 1))
+            let swapped = held.swap(at: slot(inside), with: slot(outside))
+            let swappedBack = held.swap(at: slot(outside), with: slot(inside))
+            let moved = held.move(at: slot(inside), to: slot(outside))
+            let movedBack = held.move(at: slot(outside), to: slot(inside))
+            #expect(!removed && !swapped && !swappedBack && !moved && !movedBack)
+            #expect(held.replace(at: slot(outside), with: Key(id: 0)) == nil)
+        }
+        #expect(held.withSpan { [$0[0].id, $0[1].id, $0[2].id] } == [0, 1, 2])
+        #expect(held.count == Index<Key>.Count(UInt(3)))
+    }
+
+    @Test
+    func `a shared set refuses an edit at a position that holds no member and changes nothing`() {
+        var held = Shared()
+        for id in 0..<3 { held.insert(Key(id: id)) }
+        for (inside, outside) in [(0, 3), (2, 3), (1, 9)] {
+            #expect(held.remove(at: slot(outside)) == nil)
+            let removed = held.remove(in: slot(inside)..<slot(outside + 1))
+            let swapped = held.swap(at: slot(inside), with: slot(outside))
+            let swappedBack = held.swap(at: slot(outside), with: slot(inside))
+            let moved = held.move(at: slot(inside), to: slot(outside))
+            let movedBack = held.move(at: slot(outside), to: slot(inside))
+            #expect(!removed && !swapped && !swappedBack && !moved && !movedBack)
+            #expect(held.replace(at: slot(outside), with: Key(id: 0)) == nil)
+        }
+        #expect(held.withSpan { [$0[0].id, $0[1].id, $0[2].id] } == [0, 1, 2])
+        #expect(held.count == Index<Key>.Count(UInt(3)))
+    }
+
+    @Test
+    func `a replacement that is another member than the one at the position is refused`() {
+        var unique = Unique()
+        var shared = Shared()
+        for id in 0..<3 {
+            unique.insert(Key(id: id))
+            shared.insert(Key(id: id))
+        }
+        #expect(unique.replace(at: slot(1), with: Key(id: 2, note: 5)) == nil)
+        #expect(shared.replace(at: slot(1), with: Key(id: 2, note: 5)) == nil)
+        #expect(unique[slot(1)] == Key(id: 1) && unique[slot(2)]?.note == 0)
+        #expect(shared[slot(1)] == Key(id: 1) && shared[slot(2)]?.note == 0)
+    }
+
+    @Test
+    func `shuffling changes the order and keeps every member at the position it is found at`() {
+        var unique = UniqueStream(generator: Generator(random: Model.Random(seed: 0x5EED)))
+        var shared = SharedStream(generator: Generator(random: Model.Random(seed: 0x5EED)))
+        for id in 0..<20 {
+            unique.held.insert(Key(id: id))
+            shared.held.insert(Key(id: id))
+        }
+        let before = unique.order()
+        unique.held.shuffle(using: &unique.generator)
+        shared.held.shuffle(using: &shared.generator)
+        unique.model = unique.order()
+        shared.model = shared.order()
+        #expect(unique.model != before && unique.model.sorted() == before)
+        #expect(shared.model == unique.model)
+        let isCoherent = unique.isCoherent() && shared.isCoherent()
+        #expect(isCoherent)
+    }
+
+    @Test
+    func `removing all members of a shared set keeps its capacity or releases it, as asked`() {
+        var held = Shared(minimumCapacity: 64)
+        held.insert(Key(id: 0))
+        let capacity = held.capacity
+        held.removeAll(capacity: .kept)
+        #expect(held.isEmpty)
+        #expect(held.capacity >= capacity)
+        held.insert(Key(id: 0))
+        held.removeAll(capacity: .released)
+        #expect(held.isEmpty)
+        #expect(held.capacity < capacity)
+    }
+
+    @Test
+    func `a clone of a shared set has a store of its own, where a copy shares it`() {
+        var held = Shared()
+        held.insert(Key(id: 0))
+        var copied = held.take()
+        var cloned = held.clone().take()
+        let copyIsUnique = copied.isUnique
+        let cloneIsUnique = cloned.isUnique
+        #expect(!copyIsUnique)
+        #expect(cloneIsUnique)
+        #expect(held.count == Index<Key>.Count(UInt(1)))
+    }
+
+    @Test
+    func `the subscript gives nothing at the count and past it`() {
+        var held = Unique()
+        #expect(held[slot(0)] == nil)
+        held.insert(Key(id: 4))
+        #expect(held[slot(0)] == Key(id: 4))
+        #expect(held[slot(1)] == nil)
+        #expect(held[slot(9)] == nil)
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Test
+        func `the unchecked subscript stops at the count`() async {
+            await #expect(processExitsWith: .failure) {
+                var held = Unique()
+                held.insert(Key(id: 0))
+                _ = held[unchecked: slot(1)].id
+            }
+        }
+    #endif
 }

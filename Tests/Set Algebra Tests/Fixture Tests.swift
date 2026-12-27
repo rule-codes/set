@@ -201,5 +201,43 @@
             #expect(!a.isSuperset(of: b))
             #expect(!a.isEqual(to: b))
         }
+
+        @Test
+        func `disjointness asks the larger set, once for each member of the smaller`() {
+            let small = Asked([1, 2])
+            let large = Asked([3, 4, 5, 6, 7])
+            #expect(small.isDisjoint(with: large))
+            #expect(large.isDisjoint(with: small))
+            #expect(large.questions.asked == [1, 2, 1, 2])
+            #expect(small.questions.asked.isEmpty)
+        }
+    }
+
+    private struct Asked {
+        final class Questions {
+            var asked: [Int] = []
+        }
+
+        let members: Fixture<Int>
+        let questions = Questions()
+
+        init(_ members: [Int]) { self.members = Fixture(members) }
+    }
+
+    extension Asked: __Set.`Protocol` {
+        var count: Index<Int>.Count { members.count }
+
+        func contains(_ element: borrowing Int) -> Bool {
+            questions.asked.append(copy element)
+            return members.contains(element)
+        }
+    }
+
+    extension Asked: Iterable {
+        @_implements(Iterable,Iterator)
+        typealias IterableIterator = __FixtureIterator<Int>
+
+        @_lifetime(borrow self)
+        borrowing func makeIterator() -> __FixtureIterator<Int> { members.makeIterator() }
     }
 #endif

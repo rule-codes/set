@@ -17,9 +17,14 @@ extension __SetOrdered where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protoco
 extension __SetOrdered where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
-    public subscript(index: Index<S.Element>) -> S.Element {
+    package func holds(_ index: Index<S.Element>) -> Bool {
+        index < store.count.map(Ordinal.init)
+    }
+
+    @inlinable
+    public subscript(unchecked index: Index<S.Element>) -> S.Element {
         _read {
-            precondition(index < count.map(Ordinal.init), "ordered surface: index out of bounds")
+            precondition(holds(index), "Set.Ordered: the index must be below the count")
             yield store[index]
         }
     }
@@ -29,8 +34,13 @@ extension __SetOrdered
 where S: ~Copyable, S.Element: Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
+    public subscript(index: Index<S.Element>) -> S.Element? {
+        holds(index) ? store[index] : nil
+    }
+
+    @inlinable
     public var first: S.Element? {
-        isEmpty ? nil : store[.zero]
+        self[.zero]
     }
 
     @inlinable
