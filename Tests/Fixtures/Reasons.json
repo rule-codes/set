@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Set Ordered/__SetOrdered where S is Store.Protocol & Buffer.Protocol & ~Copyable.swift subscript precondition",
-    "digest": "fb552ff5994b620a-bff358cbf38e9056",
+    "digest": "fb552ff5994b620a-eeda1960831f44b9",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:): the caller promises an index below the count. It lends a member in place, also one that cannot be copied, which an optional cannot do; subscript(_:) gives nothing instead where the member can be copied. The exit test the unchecked subscript stops at the count holds the boundary.",
     "writer": 9912

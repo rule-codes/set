@@ -438,6 +438,22 @@ struct `__SetOrdered Tests` {
     }
 
     @Test
+    func `a member that left its position is not replaced there`() {
+        var unique = Unique(minimumCapacity: 16)
+        var shared = Shared(minimumCapacity: 16)
+        for id in 0..<3 {
+            unique.insert(Key(id: id))
+            shared.insert(Key(id: id))
+        }
+        #expect(unique.remove(at: slot(2)) == Key(id: 2))
+        #expect(shared.remove(at: slot(2)) == Key(id: 2))
+        #expect(unique.replace(at: slot(2), with: Key(id: 2)) == nil)
+        #expect(shared.replace(at: slot(2), with: Key(id: 2)) == nil)
+        #expect(unique.count == Index<Key>.Count(UInt(2)))
+        #expect(shared.count == Index<Key>.Count(UInt(2)))
+    }
+
+    @Test
     func `the subscript gives nothing at the count and past it`() {
         var held = Unique()
         #expect(held[slot(0)] == nil)
@@ -451,7 +467,7 @@ struct `__SetOrdered Tests` {
         @Test
         func `the unchecked subscript stops at the count`() async {
             await #expect(processExitsWith: .failure) {
-                var held = Unique()
+                var held = Unique(minimumCapacity: 16)
                 held.insert(Key(id: 0))
                 _ = held[unchecked: slot(1)].id
             }
