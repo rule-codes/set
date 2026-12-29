@@ -34,7 +34,7 @@ extension `Set Tests` {
         func `the shared ordered-hashed column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Buffer<OrderedColumn<Int>>.Shared(OrderedColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
+                    Buffer<OrderedColumn<Int>>.Shared(OrderedColumn<Int>(minimumCapacity: .init(clamping: Index<Int>.Count(4))))
                 },
                 element: { $0 }
             )
@@ -43,7 +43,7 @@ extension `Set Tests` {
 
         @Test
         func `coherence holds through the set surface, both columns`() {
-            var direct = MoveSet<Int>(minimumCapacity: 4)
+            var direct = MoveSet<Int>(minimumCapacity: .init(clamping: 4))
             var i = 0
             while i < 16 {
                 direct.insert(i &* 3)
@@ -63,7 +63,7 @@ extension `Set Tests` {
 
         @Test
         func `insert, contains, duplicate hand-back, remove, counts`() {
-            var s = MoveSet<Int>(minimumCapacity: 4)
+            var s = MoveSet<Int>(minimumCapacity: .init(clamping: 4))
             let isEmpty = s.isEmpty
             #expect(isEmpty)
             let first = s.insert(10)
@@ -86,7 +86,7 @@ extension `Set Tests` {
 
         @Test
         func `iteration is insertion-ordered across growth and removal`() {
-            var s = MoveSet<Int>(minimumCapacity: 2)
+            var s = MoveSet<Int>(minimumCapacity: .init(clamping: 2))
             var i = 0
             while i < 12 {
                 s.insert(i)
@@ -100,7 +100,7 @@ extension `Set Tests` {
 
         @Test
         func `removeAll empties; reuse works; direct clone detaches`() {
-            var s = MoveSet<Int>(minimumCapacity: 4)
+            var s = MoveSet<Int>(minimumCapacity: .init(clamping: 4))
             s.insert(1)
             s.insert(2)
             var c = s.clone()
@@ -125,7 +125,7 @@ extension `Set Tests` {
 
         @Test
         func `copies share until mutation; inserts detach through the box`() {
-            var a = CoWSet<Int>(minimumCapacity: 4)
+            var a = CoWSet<Int>(minimumCapacity: .init(clamping: 4))
             a.insert(1)
             let b = a
             a.insert(2)
@@ -141,7 +141,7 @@ extension `Set Tests` {
 
         @Test
         func `removal detaches; the sibling keeps the member; generic clone detaches`() {
-            var a = CoWSet<Int>(minimumCapacity: 4)
+            var a = CoWSet<Int>(minimumCapacity: .init(clamping: 4))
             a.insert(1)
             a.insert(2)
             let b = a
@@ -160,7 +160,7 @@ extension `Set Tests` {
 
         @Test
         func `removeAll detaches to a fresh box; the sibling is untouched`() {
-            var a = CoWSet<Int>(minimumCapacity: 4)
+            var a = CoWSet<Int>(minimumCapacity: .init(clamping: 4))
             a.insert(1)
             let b = a
             a.removeAll()
@@ -172,7 +172,7 @@ extension `Set Tests` {
 
         @Test
         func `removing all members keeps the capacity or releases it, as asked`() {
-            var set = CoWSet<Int>(minimumCapacity: 64)
+            var set = CoWSet<Int>(minimumCapacity: .init(clamping: 64))
             set.insert(1)
             let capacity = set.capacity
             set.removeAll(capacity: .kept)
@@ -194,7 +194,7 @@ extension `Set Tests` {
         func `move-only members flow through and tear down exactly once`() {
             let probe = SetProbe()
             do {
-                var s = MoveSet<SetItem>(minimumCapacity: 4)
+                var s = MoveSet<SetItem>(minimumCapacity: .init(clamping: 4))
                 s.insert(SetItem(1, probe))
                 s.insert(SetItem(2, probe))
                 let has = s.contains(SetItem(2, probe))
@@ -215,7 +215,7 @@ extension `Set Tests` {
         func `the boxed move-only lane tears down via the box drain`() {
             let probe = SetProbe()
             do {
-                var s = __Set<Buffer<OrderedColumn<SetItem>>.Shared>(minimumCapacity: 4)
+                var s = __Set<Buffer<OrderedColumn<SetItem>>.Shared>(minimumCapacity: .init(clamping: 4))
                 s.insert(SetItem(7, probe))
                 s.insert(SetItem(8, probe))
                 let n = s.count
@@ -259,9 +259,9 @@ extension `Set Tests` {
 
         @Test
         func `sendable composes through both columns`() {
-            let a = MoveSet<Int>(minimumCapacity: 1)
+            let a = MoveSet<Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(a)
-            let b = CoWSet<Int>(minimumCapacity: 1)
+            let b = CoWSet<Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(b)
             #expect(Bool(true))
         }

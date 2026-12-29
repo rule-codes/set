@@ -134,7 +134,7 @@ extension __SetOrdered where S: ~Copyable {
         let capacity: Index<E>.Count = retention == .kept ? store.capacity : .zero
         self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
-                minimumCapacity: capacity
+                minimumCapacity: .init(clamping: capacity)
             )
         )
     }
@@ -177,14 +177,14 @@ extension __SetOrdered where S: ~Copyable {
 extension __SetOrdered where S: ~Copyable {
 
     @inlinable
-    public init<E: Swift::Hashable & ~Copyable>(minimumCapacity: Tagged<E, Cardinal> = .zero)
+    public init<E: Swift::Hashable & ~Copyable>(minimumCapacity: Hash.Table<E>.Capacity = .init(clamping: .zero))
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
         self.init(store: S(minimumCapacity: minimumCapacity))
     }
 
     @inlinable
     public init<E: Swift::Hashable & SendableMetatype>(
-        minimumCapacity: Tagged<E, Cardinal> = .zero
+        minimumCapacity: Hash.Table<E>.Capacity = .init(clamping: .zero)
     )
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
@@ -200,7 +200,7 @@ extension __SetOrdered where S: ~Copyable {
 
     @inlinable
     public init<E: Swift::Hashable & SendableMetatype & ~Copyable>(
-        minimumCapacity: Tagged<E, Cardinal> = .zero
+        minimumCapacity: Hash.Table<E>.Capacity = .init(clamping: .zero)
     )
     where
         S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared
@@ -237,13 +237,13 @@ extension __SetOrdered where S: ~Copyable {
 extension __SetOrdered where S: ~Copyable {
 
     @inlinable
-    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Hash.Table<E>.Capacity)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear> {
         store.reserve(minimum: minimumCapacity)
     }
 
     @inlinable
-    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    public mutating func reserve<E: Swift::Hashable & ~Copyable>(minimum minimumCapacity: Hash.Table<E>.Capacity)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared {
         store.modify { $0.reserve(minimum: minimumCapacity) }
     }

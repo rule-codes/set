@@ -126,7 +126,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.set = MoveSet<TrackedMember>(
-            minimumCapacity: Index<TrackedMember>.Count(Cardinal(rng.below(17)))
+            minimumCapacity: .init(clamping: Index<TrackedMember>.Count(Cardinal(rng.below(17))))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -303,7 +303,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWSet<Member>(
-                minimumCapacity: Index<Member>.Count(Cardinal(rng.below(9)))
+                minimumCapacity: .init(clamping: Index<Member>.Count(Cardinal(rng.below(9))))
             )
         ]
         self.models = [Reference()]
@@ -506,13 +506,13 @@ extension `Set Model Tests`.`Set Model`.Unit {
     @Test
     func `direct clone detaches and stays order-coherent`() {
         var set = MoveSet<TrackedMember>(
-            minimumCapacity: Index<TrackedMember>.Count(4)
+            minimumCapacity: .init(clamping: Index<TrackedMember>.Count(4))
         )
         let census = Model.Census()
         set.insert(TrackedMember(id: 1, group: 0, census: census))
         set.insert(TrackedMember(id: 2, group: 0, census: census))
 
-        var original = CoWSet<Member>(minimumCapacity: Index<Member>.Count(4))
+        var original = CoWSet<Member>(minimumCapacity: .init(clamping: Index<Member>.Count(4)))
         original.insert(Member(id: 10, group: 1, census: census))
         original.insert(Member(id: 11, group: 1, census: census))
         var copy = original
@@ -533,7 +533,7 @@ extension `Set Model Tests`.`Set Model`.`Edge Case` {
         let census = Model.Census()
         do {
             var set = MoveSet<TrackedMember>(
-                minimumCapacity: Index<TrackedMember>.Count(4)
+                minimumCapacity: .init(clamping: Index<TrackedMember>.Count(4))
             )
             set.insert(TrackedMember(id: 1, group: 0, census: census))
 
@@ -554,7 +554,7 @@ extension `Set Model Tests`.`Set Model`.`Edge Case` {
     func `removeAll on one sibling leaves the other's members intact`() {
         let census = Model.Census()
         do {
-            var first = CoWSet<Member>(minimumCapacity: Index<Member>.Count(4))
+            var first = CoWSet<Member>(minimumCapacity: .init(clamping: Index<Member>.Count(4)))
             first.insert(Member(id: 1, group: 0, census: census))
             first.insert(Member(id: 2, group: 0, census: census))
             var second = first

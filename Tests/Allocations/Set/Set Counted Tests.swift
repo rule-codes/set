@@ -38,13 +38,13 @@
         static let membership = __CountedMembership(elements: [1, 2])
 
         static func plainSet() -> Set::Set<Swift.Int> {
-            var set = Set::Set<Swift.Int>(minimumCapacity: Self.setCapacity)
+            var set = Set::Set<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity))
             for element in 1...3 { set.insert(element) }
             return set
         }
 
         static func sharedSet() -> __CountedSharedSet<Swift.Int> {
-            var set = __CountedSharedSet<Swift.Int>(minimumCapacity: Self.setCapacity)
+            var set = __CountedSharedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity))
             for element in 1...3 { set.insert(element) }
             return set
         }
@@ -55,7 +55,7 @@
                 "__Set.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 4
             ) {
-                Benchmark.consume(Set::Set<Swift.Int>(minimumCapacity: Self.setCapacity))
+                Benchmark.consume(Set::Set<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity)))
             }
         }
 
@@ -65,7 +65,7 @@
                 "__Set.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 6
             ) {
-                Benchmark.consume(__CountedSharedSet<Swift.Int>(minimumCapacity: Self.setCapacity))
+                Benchmark.consume(__CountedSharedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity)))
             }
         }
 
@@ -75,7 +75,7 @@
                 "__Set.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 3
             ) {
-                let set = __CountedSharedSet<__CountedToken>(minimumCapacity: .zero)
+                let set = __CountedSharedSet<__CountedToken>(minimumCapacity: .init(clamping: .zero))
                 Benchmark.consume(set.isEmpty)
             }
         }
@@ -100,7 +100,7 @@
 
         @Test
         func `__Set.insert(_:) by hand`() {
-            var set = Set::Set<Swift.Int>(minimumCapacity: Self.setCapacity)
+            var set = Set::Set<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity))
             var element = 0
             Self.record(
                 "__Set.insert(_: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
@@ -113,7 +113,7 @@
 
         @Test
         func `__Set.insert(_:) shared by hand`() {
-            var set = __CountedSharedSet<Swift.Int>(minimumCapacity: Self.setCapacity)
+            var set = __CountedSharedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.setCapacity))
             var element = 0
             Self.record(
                 "__Set.insert(_: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",

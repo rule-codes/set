@@ -299,7 +299,7 @@ struct `__SetOrdered Tests` {
         var held = Shared()
         for id in 0..<10 { held.insert(Key(id: id)) }
         let copy = held
-        held.reserve(minimum: Index<Key>.Count(UInt(100)))
+        held.reserve(minimum: .init(clamping: Index<Key>.Count(UInt(100))))
         #expect(held.capacity >= Index<Key>.Count(UInt(100)))
         #expect(copy.capacity < Index<Key>.Count(UInt(100)))
         #expect(held.index(of: Key(id: 7)) == slot(7))
@@ -310,7 +310,7 @@ struct `__SetOrdered Tests` {
     func `the unique set keeps its order through reserving, and its span shows it`() {
         var held = Unique()
         for id in [2, 0, 1] { held.insert(Key(id: id)) }
-        held.reserve(minimum: Index<Key>.Count(UInt(100)))
+        held.reserve(minimum: .init(clamping: Index<Key>.Count(UInt(100))))
         #expect(held.capacity >= Index<Key>.Count(UInt(100)))
         let ids = held.withSpan { span in
             var ids: [Int] = []
@@ -322,7 +322,7 @@ struct `__SetOrdered Tests` {
 
     @Test
     func `an insert in place keeps the capacity while some is left`() {
-        var made = Unique(minimumCapacity: 16)
+        var made = Unique(minimumCapacity: .init(clamping: 16))
         let capacity = made.capacity
         var next = 0
         while made.count < capacity {
@@ -412,7 +412,7 @@ struct `__SetOrdered Tests` {
 
     @Test
     func `removing all members of a shared set keeps its capacity or releases it, as asked`() {
-        var held = Shared(minimumCapacity: 64)
+        var held = Shared(minimumCapacity: .init(clamping: 64))
         held.insert(Key(id: 0))
         let capacity = held.capacity
         held.removeAll(capacity: .kept)
@@ -439,8 +439,8 @@ struct `__SetOrdered Tests` {
 
     @Test
     func `a member that left its position is not replaced there`() {
-        var unique = Unique(minimumCapacity: 16)
-        var shared = Shared(minimumCapacity: 16)
+        var unique = Unique(minimumCapacity: .init(clamping: 16))
+        var shared = Shared(minimumCapacity: .init(clamping: 16))
         for id in 0..<3 {
             unique.insert(Key(id: id))
             shared.insert(Key(id: id))
@@ -467,7 +467,7 @@ struct `__SetOrdered Tests` {
         @Test
         func `the unchecked subscript stops at the count`() async {
             await #expect(processExitsWith: .failure) {
-                var held = Unique(minimumCapacity: 16)
+                var held = Unique(minimumCapacity: .init(clamping: 16))
                 held.insert(Key(id: 0))
                 _ = held[unchecked: slot(1)].id
             }

@@ -34,13 +34,13 @@
         static let orderedIndex: Index<Swift.Int> = 1
 
         static func plainOrdered() -> __CountedOrderedSet<Swift.Int> {
-            var set = __CountedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity)
+            var set = __CountedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity))
             for element in 1...3 { set.insert(element) }
             return set
         }
 
         static func sharedOrdered() -> __CountedSharedOrderedSet<Swift.Int> {
-            var set = __CountedSharedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity)
+            var set = __CountedSharedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity))
             for element in 1...3 { set.insert(element) }
             return set
         }
@@ -51,7 +51,7 @@
                 "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 4
             ) {
-                Benchmark.consume(__CountedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity))
+                Benchmark.consume(__CountedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity)))
             }
         }
 
@@ -61,7 +61,7 @@
                 "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 6
             ) {
-                Benchmark.consume(__CountedSharedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity))
+                Benchmark.consume(__CountedSharedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity)))
             }
         }
 
@@ -71,7 +71,7 @@
                 "__SetOrdered.init(minimumCapacity: Tagged<E, Cardinal>) where E: Hashable & SendableMetatype, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 3
             ) {
-                let set = __CountedSharedOrderedSet<__CountedOrderedToken>(minimumCapacity: .zero)
+                let set = __CountedSharedOrderedSet<__CountedOrderedToken>(minimumCapacity: .init(clamping: .zero))
                 Benchmark.consume(set.isEmpty)
             }
         }
@@ -140,7 +140,7 @@
 
         @Test
         func `__SetOrdered.insert(_:) by hand`() {
-            var set = __CountedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity)
+            var set = __CountedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity))
             var element = 0
             Self.record(
                 "__SetOrdered.insert(_: E) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
@@ -153,7 +153,7 @@
 
         @Test
         func `__SetOrdered.insert(_:) shared by hand`() {
-            var set = __CountedSharedOrderedSet<Swift.Int>(minimumCapacity: Self.orderedCapacity)
+            var set = __CountedSharedOrderedSet<Swift.Int>(minimumCapacity: .init(clamping: Self.orderedCapacity))
             var element = 0
             Self.record(
                 "__SetOrdered.insert(_: E) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
@@ -612,7 +612,7 @@
                 "__SetOrdered.reserve(minimum: Tagged<E, Cardinal>) where E: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>",
                 expected: 0
             ) {
-                set.reserve(minimum: Self.orderedCapacity)
+                set.reserve(minimum: .init(clamping: Self.orderedCapacity))
             }
             Benchmark.consume(set.count)
         }
@@ -635,7 +635,7 @@
                 "__SetOrdered.reserve(minimum: Tagged<E, Cardinal>) where E: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>>.Shared",
                 expected: 0
             ) {
-                set.reserve(minimum: Self.orderedCapacity)
+                set.reserve(minimum: .init(clamping: Self.orderedCapacity))
             }
             Benchmark.consume(set.count)
         }

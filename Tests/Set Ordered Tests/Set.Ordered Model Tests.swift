@@ -120,7 +120,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.set = Set<TrackedMember>.Ordered(
-            minimumCapacity: Index<TrackedMember>.Count(Cardinal(rng.below(17)))
+            minimumCapacity: .init(clamping: Index<TrackedMember>.Count(Cardinal(rng.below(17))))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -319,7 +319,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             __Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered(
-                minimumCapacity: Index<Member>.Count(Cardinal(rng.below(9)))
+                minimumCapacity: .init(clamping: Index<Member>.Count(Cardinal(rng.below(9))))
             )
         ]
         self.models = [Reference()]
@@ -522,7 +522,7 @@ extension `Set.Ordered Model Tests`.`Set.Ordered Model`.Unit {
     func `index(of:) tracks the backward-shift: positions compact after removal`() {
         let census = Model.Census()
         var set = Set<TrackedMember>.Ordered(
-            minimumCapacity: Index<TrackedMember>.Count(8)
+            minimumCapacity: .init(clamping: Index<TrackedMember>.Count(8))
         )
         for id in 0..<6 {
             set.insert(TrackedMember(id: Ordinal(UInt(id)), group: Ordinal(UInt(id / 2)), census: census))
@@ -548,7 +548,7 @@ extension `Set.Ordered Model Tests`.`Set.Ordered Model`.`Edge Case` {
     func `a sibling's removal does not move the other sibling's positions`() {
         let census = Model.Census()
         var first = __Set<Buffer<OrderedColumn<Member>>.Shared>.Ordered(
-            minimumCapacity: Index<Member>.Count(4)
+            minimumCapacity: .init(clamping: Index<Member>.Count(4))
         )
         first.insert(Member(id: 1, group: 0, census: census))
         first.insert(Member(id: 2, group: 0, census: census))

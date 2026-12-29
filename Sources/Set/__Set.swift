@@ -82,7 +82,7 @@ extension __Set where S: ~Copyable {
         let capacity: Tagged<E, Cardinal> = retention == .kept ? store.capacity : .zero
         self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>(
-                minimumCapacity: capacity
+                minimumCapacity: .init(clamping: capacity)
             )
         )
     }
