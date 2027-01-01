@@ -71,7 +71,7 @@ extension `Set.Ordered Tests` {
 }
 
 extension `Set.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set.Ordered Core Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -149,7 +149,7 @@ extension `Set.Ordered Tests` {
 }
 
 extension `Set.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set.Ordered Order Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -257,7 +257,7 @@ extension `Set.Ordered Tests` {
 }
 
 extension `Set.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set.Ordered CoW Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}

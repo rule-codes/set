@@ -58,7 +58,7 @@ extension `Set Tests` {
 }
 
 extension `Set Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set Core Tests` {
 
         @Test
@@ -120,7 +120,7 @@ extension `Set Tests` {
 }
 
 extension `Set Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Set CoW Tests` {
 
         @Test
